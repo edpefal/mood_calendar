@@ -1,6 +1,6 @@
 ## 1. Selector de archivos (comprobar primero)
 
-- [ ] 1.1 Añadir el selector de archivos con una versión compatible con Flutter 3.32.1 (design §7: `file_picker` 11.0.3; `file_selector` no abría el selector en iOS); verificar que `flutter analyze` y `flutter test` pasan en el CI y que iOS y Android compilan en debug
+- [x] 1.1 Añadir el selector de archivos con una versión compatible con Flutter 3.32.1 (design §7: `file_picker` 11.0.3; `file_selector` no abría el selector en iOS); verificar que `flutter analyze` y `flutter test` pasan en el CI y que iOS y Android compilan en debug
 - [x] 1.2 Comprobar que el manifiesto de Android combinado no gana permisos y que iOS sigue compilando con deployment target 15.0
 
 ## 2. Export con hora de registro
