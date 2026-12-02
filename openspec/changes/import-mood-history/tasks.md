@@ -26,8 +26,8 @@
 ## 5. Verificación en dispositivos
 
 - [x] 5.1 Simulador de iOS (iPhone y iPad): flujo completo en claro y oscuro y con texto grande; el calendario, el Log e Insights se actualizan
-- [ ] 5.2 Android real: elegir el archivo desde Descargas, Drive y uno recibido por mensajería (design §7)
-- [ ] 5.3 Pasar un archivo de iPhone a Android y de Android a iPhone e importarlo
+- [ ] 5.2 Android real: elegir el archivo desde Descargas, Drive y uno recibido por mensajería (design §7). **Descargas hecho (moto g30, Android 12, 2026-12-02)**: el selector abre y no filtra (un archivo sin extensión `.json` también se puede elegir); importar, reimportar, archivo ajeno, v1 y sin extensión funcionan; no queda copia del historial en la app (solo una carpeta vacía en `cache/file_picker`). Falta Drive y mensajería
+- [ ] 5.3 Pasar un archivo de iPhone a Android y de Android a iPhone e importarlo. **Hecho el lado Android**: exporta un v2 con `loggedAt` (45 de 45). Falta importarlo en el iPhone y traer uno del iPhone a Android
 - [ ] 5.4 iPhone y Apple Watch reales: importar la entrada de hoy y ver que el reloj la muestra
 
 ## 6. Documentación y sitio
