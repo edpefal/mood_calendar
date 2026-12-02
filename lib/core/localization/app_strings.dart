@@ -103,6 +103,20 @@ abstract class AppStrings {
   String get exportHistoryEmpty;
   String get exportingHistory;
   String get historyExportFailed;
+  String get importHistoryTitle;
+  String get importHistorySemanticLabel;
+  String get importingHistory;
+  String get importSummaryTitle;
+  String importSummaryNew(int count);
+  String importSummaryNotes(int count);
+  String importSummaryKept(int count);
+  String importSummarySkipped(int count);
+  String get importConfirmButton;
+  String importDone(int added, int notes);
+  String get importNothingNew;
+  String get importInvalidFile;
+  String get importNewerVersion;
+  String get importFailed;
   String calendarDayLabel({
     required String formattedDate,
     String? moodLabel,

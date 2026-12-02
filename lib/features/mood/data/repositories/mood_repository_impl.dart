@@ -43,6 +43,27 @@ class MoodRepositoryImpl implements MoodRepository {
   }
 
   @override
+  Future<void> saveMoods(List<MoodEntry> entries) async {
+    // Once for the whole batch: calling saveMood per entry would walk the box
+    // every time.
+    await _migrateLegacyEntriesIfNeeded();
+    await moodBox.putAll({
+      for (final entry in entries)
+        MoodStorageKeys.forDate(entry.date): MoodModel(
+          date: MoodStorageKeys.normalizeDate(entry.date),
+          mood: entry.mood,
+          note: entry.note,
+          intensity: entry.intensity,
+          loggedAt: entry.loggedAt,
+        ),
+    });
+    logger.debug(
+      'Batch saved ${entries.length} moods. Stored entries: ${moodBox.length}',
+      tag: 'MoodRepository',
+    );
+  }
+
+  @override
   Future<List<MoodEntry>> getMoods() async {
     await _migrateLegacyEntriesIfNeeded();
     final moods = moodBox.values.map(_mapModelToEntity).toList();

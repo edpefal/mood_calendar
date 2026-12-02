@@ -33,6 +33,8 @@ import 'package:mood_calendar/features/mood/data/repositories/mood_repository_im
 import 'package:mood_calendar/features/mood/data/services/rating_prompt_service.dart';
 import 'package:mood_calendar/features/mood/domain/entities/mood_definition.dart';
 import 'package:mood_calendar/features/mood/data/services/json_mood_history_exporter.dart';
+import 'package:mood_calendar/features/mood/data/services/json_mood_history_reader.dart';
+import 'package:mood_calendar/features/mood/domain/usecases/import_mood_history_usecase.dart';
 import 'package:mood_calendar/features/mood/domain/usecases/export_mood_history_usecase.dart';
 import 'package:mood_calendar/features/mood/domain/usecases/get_moods_for_month_usecase.dart';
 import 'package:mood_calendar/features/mood/domain/usecases/get_monthly_mood_summary_usecase.dart';
@@ -271,6 +273,14 @@ Future<void> main() async {
         ),
         RepositoryProvider<ExportMoodHistoryUseCase>.value(
           value: exportMoodHistory,
+        ),
+        RepositoryProvider<ImportMoodHistoryUseCase>.value(
+          value: ImportMoodHistoryUseCase(
+            reader: JsonMoodHistoryReader(),
+            repository: repository,
+            logger: appLogger,
+            telemetry: telemetry,
+          ),
         ),
         RepositoryProvider<AppSettingsRepository>.value(
           value: appSettingsRepository,

@@ -128,6 +128,41 @@ class AppStringsEs extends AppStrings {
   @override
   String get historyExportFailed =>
       'No pudimos exportar tu historial en este momento. Inténtalo de nuevo.';
+
+  @override
+  String get importHistoryTitle => 'Importar historial';
+  @override
+  String get importHistorySemanticLabel =>
+      'Importar un archivo de historial exportado desde Mood Calendar';
+  @override
+  String get importingHistory => 'Importando tu historial...';
+  @override
+  String get importSummaryTitle => 'Importar historial';
+  @override
+  String importSummaryNew(int count) => 'Entradas nuevas: $count';
+  @override
+  String importSummaryNotes(int count) => 'Notas que se añadirán: $count';
+  @override
+  String importSummaryKept(int count) =>
+      'Se quedan como están en este dispositivo: $count';
+  @override
+  String importSummarySkipped(int count) => 'No se pueden importar: $count';
+  @override
+  String get importConfirmButton => 'Importar';
+  @override
+  String importDone(int added, int notes) =>
+      'Importación completada. Entradas nuevas: $added. Notas añadidas: $notes.';
+  @override
+  String get importNothingNew => 'No hay nada nuevo para importar.';
+  @override
+  String get importInvalidFile =>
+      'Ese archivo no es un historial válido de Mood Calendar.';
+  @override
+  String get importNewerVersion =>
+      'Este archivo es de una versión más nueva. Actualiza Mood Calendar para importarlo.';
+  @override
+  String get importFailed =>
+      'No pudimos importar tu historial en este momento. Inténtalo de nuevo.';
   @override
   String calendarDayLabel({
     required String formattedDate,

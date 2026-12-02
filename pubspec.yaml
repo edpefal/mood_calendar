@@ -58,6 +58,7 @@ dependencies:
   firebase_analytics: ^12.0.0
   fl_chart: 1.0.0
   local_auth: ^2.3.0
+  file_picker: 11.0.3
 
 
   # The following adds the Cupertino Icons font to your application.
@@ -66,6 +67,7 @@ dependencies:
 # CI runs Flutter 3.32.1 (Dart 3.8). The newest local_auth_* releases that
 # local_auth 2.3.0 accepts need Dart 3.9+, so they are pinned to the last ones
 # that resolve there. Lift these when CI moves to Flutter 3.35 or later.
+# file_picker is pinned for the same reason (12+ need a newer Flutter).
 dependency_overrides:
   local_auth_android: 1.0.52
   local_auth_darwin: 1.6.0

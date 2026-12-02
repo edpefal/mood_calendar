@@ -134,6 +134,9 @@ void main() {
 }
 
 class _InMemoryMoodRepository implements MoodRepository {
+  @override
+  Future<void> saveMoods(List<MoodEntry> entries) async {}
+
   _InMemoryMoodRepository({required List<MoodEntry> moods})
       : _moods = List<MoodEntry>.from(moods);
 
