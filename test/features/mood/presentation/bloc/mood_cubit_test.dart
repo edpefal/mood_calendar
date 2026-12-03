@@ -110,6 +110,9 @@ void main() {
 }
 
 class _FakeMoodRepository implements MoodRepository {
+  @override
+  Future<void> saveMoods(List<MoodEntry> entries) async {}
+
   _FakeMoodRepository({this.throwOnSave = false});
 
   final bool throwOnSave;

@@ -14,7 +14,7 @@ import '../../domain/services/mood_history_exporter.dart';
 typedef ExportDirectoryProvider = Future<Directory> Function();
 
 /// Version of the exported file layout; bump it when the format changes.
-const moodHistoryExportFormatVersion = 1;
+const moodHistoryExportFormatVersion = 2;
 
 class JsonMoodHistoryExporter implements MoodHistoryExporter {
   JsonMoodHistoryExporter({
@@ -100,6 +100,9 @@ class JsonMoodHistoryExporter implements MoodHistoryExporter {
       'date': _isoDate(entry.date),
       'mood': _moodId(entry.mood),
       'note': entry.note,
+      // Local wall-clock time without a zone, so importing in another time
+      // zone keeps the same hour and calendar day.
+      'loggedAt': entry.loggedAt?.toLocal().toIso8601String(),
     };
   }
 

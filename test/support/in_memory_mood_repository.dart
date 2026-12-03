@@ -23,6 +23,18 @@ class InMemoryMoodRepository implements MoodRepository {
     entries.add(entry);
   }
 
+  /// Si es verdadero, `saveMoods` falla.
+  bool failBatch = false;
+
+  @override
+  Future<void> saveMoods(List<MoodEntry> batch) async {
+    if (failBatch) throw StateError('batch save failed');
+    for (final entry in batch) {
+      entries.removeWhere((e) => _sameDay(e.date, entry.date));
+      entries.add(entry);
+    }
+  }
+
   @override
   Future<List<MoodEntry>> getMoods() async => [...entries];
 

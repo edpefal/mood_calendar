@@ -74,6 +74,67 @@ void main() {
     );
   });
 
+  group('saveMoods', () {
+    MoodEntry entry(int day, {String? note, DateTime? loggedAt}) => MoodEntry(
+          date: DateTime(2026, 4, day, 13, 45),
+          mood: 'assets/icon/calm.svg',
+          note: note,
+          intensity: 2,
+          loggedAt: loggedAt,
+        );
+
+    test('writes each entry under its daily key and leaves the rest', () async {
+      await repository.saveMood(entry(1, note: 'untouched'));
+
+      await repository.saveMoods([
+        entry(2, loggedAt: DateTime(2026, 4, 2, 8, 5)),
+        entry(3),
+      ]);
+
+      expect(moodBox.keys, ['2026-04-01', '2026-04-02', '2026-04-03']);
+      final moods = await repository.getMoods();
+      expect(moods.first.note, 'untouched');
+      expect(moods[1].date, DateTime(2026, 4, 2));
+      expect(moods[1].loggedAt, DateTime(2026, 4, 2, 8, 5));
+      expect(moods[2].loggedAt, isNull);
+    });
+
+    test('stores the log time it is given, also over an existing day',
+        () async {
+      await repository.saveMood(entry(1));
+
+      await repository.saveMoods([
+        entry(1, note: 'added', loggedAt: DateTime(2026, 4, 1, 9)),
+      ]);
+
+      final mood = (await repository.getMoods()).single;
+      expect(mood.note, 'added');
+      expect(mood.loggedAt, DateTime(2026, 4, 1, 9));
+    });
+
+    test('migrates legacy keys before writing, without duplicating a day',
+        () async {
+      await moodBox.put(
+        DateTime(2026, 4, 1, 22, 30).toIso8601String(),
+        MoodModel(
+          date: DateTime(2026, 4, 1, 22, 30),
+          mood: 'assets/icon/happy.svg',
+          intensity: 1,
+        ),
+      );
+
+      await repository.saveMoods([entry(2)]);
+
+      expect(moodBox.keys, ['2026-04-01', '2026-04-02']);
+    });
+
+    test('an empty list writes nothing', () async {
+      await repository.saveMoods(const []);
+
+      expect(moodBox, isEmpty);
+    });
+  });
+
   test('getMoodsForMonth only returns entries for the requested month',
       () async {
     await repository.saveMood(

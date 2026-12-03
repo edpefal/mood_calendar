@@ -202,6 +202,9 @@ MoodEntry _entry(DateTime date) {
 }
 
 class _FakeMoodRepository implements MoodRepository {
+  @override
+  Future<void> saveMoods(List<MoodEntry> entries) async {}
+
   List<MoodEntry> entries = [];
 
   @override

@@ -131,6 +131,41 @@ class AppStringsIt extends AppStrings {
   @override
   String get historyExportFailed =>
       'Non siamo riusciti a esportare la tua cronologia in questo momento. Riprova.';
+
+  @override
+  String get importHistoryTitle => 'Importa cronologia';
+  @override
+  String get importHistorySemanticLabel =>
+      'Importa un file di cronologia esportato da Mood Calendar';
+  @override
+  String get importingHistory => 'Importazione della tua cronologia...';
+  @override
+  String get importSummaryTitle => 'Importa cronologia';
+  @override
+  String importSummaryNew(int count) => 'Nuove voci: $count';
+  @override
+  String importSummaryNotes(int count) => 'Note da aggiungere: $count';
+  @override
+  String importSummaryKept(int count) =>
+      'Restano invariate su questo dispositivo: $count';
+  @override
+  String importSummarySkipped(int count) => 'Non importabili: $count';
+  @override
+  String get importConfirmButton => 'Importa';
+  @override
+  String importDone(int added, int notes) =>
+      'Importazione completata. Nuove voci: $added. Note aggiunte: $notes.';
+  @override
+  String get importNothingNew => 'Non c\'è niente di nuovo da importare.';
+  @override
+  String get importInvalidFile =>
+      'Questo file non è una cronologia valida di Mood Calendar.';
+  @override
+  String get importNewerVersion =>
+      'Questo file viene da una versione più recente. Aggiorna Mood Calendar per importarlo.';
+  @override
+  String get importFailed =>
+      'Non siamo riusciti a importare la tua cronologia. Riprova.';
   @override
   String calendarDayLabel({
     required String formattedDate,

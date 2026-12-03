@@ -51,6 +51,9 @@ Backlog activo del proyecto, actualizado contra el estado actual del repo (2026-
 
 - Suscripción Premium (1.10.0, 2026-11-03) con la **primera compra real el 2026-11-19**: plan mensual por Google Play, producción, $2,99 brutos y $2,54 netos (RevenueCat).
 
+- Importar el historial exportado (change `import-mood-history`, 2026-11-30, **sin publicar**): salió del análisis de competidores `aso/competitors/2026-11-29.md`. El export pasa a `formatVersion: 2` con la hora de registro.
+  Pendiente para después: un acceso "Ya tengo un respaldo" en el onboarding (toca el permiso de notificaciones, el primer registro y la hoja Premium), importar desde otras apps, "Abrir con Mood Calendar" y recordar exportar. Al subir el Flutter del CI, revisar `file_picker`.
+
 - ASO con Applyra (2026-11-17 y 18): alta de 12 fichas (iOS y Play en EE. UU., México, España, Alemania, Francia e Italia), simulaciones de metadata, descripción larga de Play reescrita en 5 idiomas y título de Alemania en Play; detalle y seguimiento en "ASO pendiente".
 
 - README, `CLAUDE.md` y el CV actualizados con el estado real (2026-11-16 a 2026-11-19).
@@ -101,6 +104,9 @@ Backlog activo del proyecto, actualizado contra el estado actual del repo (2026-
 
 - Pagos: añadir un método de pago a RevenueCat y revisar el perfil de pagos de Google Play.
   RevenueCat no tiene método de pago registrado (plan "pro", facturas en $0) y cobra al pasar su umbral de ingresos; en Play hay que comprobar el perfil de pagos, el umbral de pago y el formulario fiscal de EE. UU. (W-8BEN) para no sufrir retenciones.
+
+- Comprobar si el reloj se actualiza al guardar desde el Log.
+  `watch-mood-picker` y el comentario de `WatchSyncCoordinator` dicen que el iPhone publica cuando cambia el mood de hoy, pero al leer el código solo hay publicación al arrancar, al reanudar, tras procesar el buzón y al cambiar compras o idioma. Sin probar en dispositivos. La importación sí pide publicar.
 
 ## Prioridad media
 
