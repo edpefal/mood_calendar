@@ -1,0 +1,35 @@
+<en-US>
+Your history now travels with you.
+• Import a history file exported from Mood Calendar (Settings > Import history)
+• Move your entries to a new phone, also between iPhone and Android
+• What is already on your phone is never replaced or deleted
+• The exported file now includes the time you logged each day
+</en-US>
+<es-419>
+Tu historial ahora viaja contigo.
+• Importa un historial exportado desde Mood Calendar (Ajustes > Importar historial)
+• Pasa tus entradas a un teléfono nuevo, también entre iPhone y Android
+• Lo que ya está en tu teléfono nunca se reemplaza ni se borra
+• El archivo exportado ahora incluye la hora en que registraste cada día
+</es-419>
+<de-DE>
+Dein Verlauf zieht jetzt mit um.
+• Importiere eine aus Mood Calendar exportierte Datei (Einstellungen > Verlauf importieren)
+• Bring deine Einträge auf ein neues Handy, auch zwischen iPhone und Android
+• Was schon auf deinem Handy ist, wird nie ersetzt oder gelöscht
+• Die exportierte Datei enthält jetzt die Uhrzeit jedes Eintrags
+</de-DE>
+<fr-FR>
+Votre historique vous suit désormais.
+• Importez un historique exporté depuis Mood Calendar (Réglages > Importer l’historique)
+• Passez vos entrées sur un nouveau téléphone, aussi entre iPhone et Android
+• Ce qui est déjà sur votre téléphone n’est jamais remplacé ni supprimé
+• Le fichier exporté indique désormais l’heure de chaque saisie
+</fr-FR>
+<it-IT>
+La tua cronologia ora viaggia con te.
+• Importa una cronologia esportata da Mood Calendar (Impostazioni > Importa cronologia)
+• Porta le tue voci su un nuovo telefono, anche tra iPhone e Android
+• Ciò che è già sul telefono non viene mai sostituito né eliminato
+• Il file esportato ora include l’ora di ogni registrazione
+</it-IT>
