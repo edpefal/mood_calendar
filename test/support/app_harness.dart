@@ -10,7 +10,9 @@ import 'package:mood_calendar/core/telemetry/analytics_reporter.dart';
 import 'package:mood_calendar/core/telemetry/app_telemetry.dart';
 import 'package:mood_calendar/core/theme/app_theme.dart';
 import 'package:mood_calendar/core/theme/theme_cubit.dart';
+import 'package:mood_calendar/features/mood/data/services/json_mood_history_reader.dart';
 import 'package:mood_calendar/features/mood/data/services/rating_prompt_service.dart';
+import 'package:mood_calendar/features/mood/domain/usecases/import_mood_history_usecase.dart';
 import 'package:mood_calendar/features/mood/domain/repositories/mood_repository.dart';
 import 'package:mood_calendar/features/mood/domain/usecases/get_moods_for_month_usecase.dart';
 import 'package:mood_calendar/features/mood/domain/usecases/get_monthly_mood_summary_usecase.dart';
@@ -136,6 +138,14 @@ Widget buildTestProviders({
           onReminderTap: () async {},
           appSettingsRepository: settings,
           telemetry: const _SilentTelemetry(),
+        ),
+      ),
+      RepositoryProvider<ImportMoodHistoryUseCase>.value(
+        value: ImportMoodHistoryUseCase(
+          reader: JsonMoodHistoryReader(),
+          repository: repository,
+          logger: const TestAppLogger(),
+          telemetry: telemetry,
         ),
       ),
       RepositoryProvider<RatingPromptService>.value(

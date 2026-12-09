@@ -8,6 +8,12 @@ ENV['COCOAPODS_DISABLE_STATS'] = 'true'
 # (acceso al IDFA). Ver openspec/changes/add-firebase-analytics.
 $FirebaseAnalyticsWithoutAdIdSupport = true
 
+# file_picker is only used to pick a document (history import): leave out its
+# photo and audio pickers, which would pull in DKImagePickerController and the
+# photo and media library APIs.
+Pod::PICKER_MEDIA = false
+Pod::PICKER_AUDIO = false
+
 project 'Runner', {
   'Debug' => :debug,
   'Profile' => :release,

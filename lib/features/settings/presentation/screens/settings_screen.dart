@@ -17,8 +17,14 @@ import '../../../../core/theme/theme_cubit.dart';
 import '../../../../core/widgets/glass_card.dart';
 import '../../../../core/widgets/mesh_background.dart';
 import '../../../../core/widgets/phone_column.dart';
+import '../../../mood/data/services/history_file_picker.dart';
 import '../../../mood/data/services/rating_prompt_service.dart';
+import '../../../mood/domain/entities/mood_history_import.dart';
+import '../../../mood/domain/services/mood_history_reader.dart';
 import '../../../mood/domain/usecases/export_mood_history_usecase.dart';
+import '../../../mood/domain/usecases/import_mood_history_usecase.dart';
+import '../../../mood/presentation/bloc/calendar_cubit.dart';
+import '../../../mood/presentation/bloc/mood_cubit.dart';
 import '../../../note_lock/presentation/bloc/note_lock_cubit.dart';
 import '../../../note_lock/presentation/bloc/note_lock_state.dart';
 import '../../../purchases/domain/entities/subscription_plan.dart';
@@ -26,8 +32,10 @@ import '../../../purchases/domain/entities/subscription_status.dart';
 import '../../../purchases/presentation/bloc/purchases_cubit.dart';
 import '../../../purchases/presentation/widgets/premium_links.dart';
 import '../../../purchases/presentation/widgets/premium_sheet.dart';
+import '../../../watch/domain/services/watch_sync_coordinator.dart';
 import '../bloc/settings_cubit.dart';
 import '../bloc/settings_state.dart';
+import '../widgets/import_history_dialog.dart';
 
 const privacyPolicyUrl = 'https://moodcalendar.app/privacy/';
 const feedbackEmail = 'support@moodcalendar.app';
@@ -57,12 +65,24 @@ Future<String> _loadPackageVersion() async {
 }
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, UrlOpener? openUrl, FileSharer? shareFile})
-      : _openUrl = openUrl ?? _openInBrowser,
-        _shareFile = shareFile ?? _shareWithSystemSheet;
+  const SettingsScreen({
+    super.key,
+    UrlOpener? openUrl,
+    FileSharer? shareFile,
+    HistoryFilePicker? pickHistoryFile,
+    VoidCallback? onHistoryImported,
+  })  : _openUrl = openUrl ?? _openInBrowser,
+        _shareFile = shareFile ?? _shareWithSystemSheet,
+        _pickHistoryFile = pickHistoryFile ?? pickHistoryFileWithSystemPicker,
+        _onHistoryImported = onHistoryImported;
 
   final UrlOpener _openUrl;
   final FileSharer _shareFile;
+  final HistoryFilePicker _pickHistoryFile;
+
+  /// Runs after an import changed the entries, for what the cubits do not
+  /// cover (publishing to the Apple Watch).
+  final VoidCallback? _onHistoryImported;
 
   /// Builds the screen with a [SettingsCubit] wired to the app-wide services.
   static Widget forApp() {
@@ -85,7 +105,11 @@ class SettingsScreen extends StatelessWidget {
                 notificationService.requestPermission,
             onNoteLockChanged: noteLockCubit.setEnabled,
           )..load(),
-          child: const SettingsScreen(),
+          child: SettingsScreen(
+            // Read at call time: only an import needs the watch sync.
+            onHistoryImported: () =>
+                context.read<WatchSyncCoordinator>().schedulePublish(),
+          ),
         );
       },
     );
@@ -220,6 +244,10 @@ class SettingsScreen extends StatelessWidget {
                         title: strings.sectionPrivacyData,
                         children: [
                           _ExportHistoryRow(shareFile: _shareFile),
+                          _ImportHistoryRow(
+                            pickFile: _pickHistoryFile,
+                            onImported: _onHistoryImported,
+                          ),
                           const _NoteLockRow(),
                           _SettingsRow(
                             icon: Icons.analytics_outlined,
@@ -754,6 +782,128 @@ class _ExportHistoryRowState extends State<_ExportHistoryRow> {
       enabled: !_isExporting,
       busy: _isExporting,
       onTap: () => unawaited(_export()),
+    );
+  }
+}
+
+/// "Import history": pick an exported file, show what would change and, once
+/// confirmed, merge it in (see the `mood-history-import` spec). Free, and it
+/// never asks to unlock: it shows no note and replaces none.
+class _ImportHistoryRow extends StatefulWidget {
+  const _ImportHistoryRow({required this.pickFile, required this.onImported});
+
+  final HistoryFilePicker pickFile;
+  final VoidCallback? onImported;
+
+  @override
+  State<_ImportHistoryRow> createState() => _ImportHistoryRowState();
+}
+
+class _ImportHistoryRowState extends State<_ImportHistoryRow> {
+  /// From the tap until the end, summary included.
+  bool _running = false;
+
+  /// The spinner: off while the summary waits for an answer.
+  bool _busy = false;
+
+  Future<void> _import() async {
+    if (_running) return;
+    _running = true;
+    final strings = AppStrings.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final importHistory = context.read<ImportMoodHistoryUseCase>();
+    final moods = context.read<MoodCubit>();
+    final calendar = context.read<CalendarCubit>();
+    void say(String message) =>
+        messenger.showSnackBar(SnackBar(content: Text(message)));
+    _setBusy(true);
+    try {
+      final picked = await widget.pickFile();
+      if (picked == null) return;
+      final preview = await _preview(importHistory, picked);
+      if (!preview.plan.hasChanges) {
+        final skipped = preview.plan.skipped;
+        say([
+          strings.importNothingNew,
+          if (skipped > 0) strings.importSummarySkipped(skipped),
+        ].join(' '));
+        return;
+      }
+      if (!mounted) return;
+      _setBusy(false);
+      if (!await showImportSummaryDialog(context, preview.plan)) return;
+      _setBusy(true);
+      final result = await importHistory.apply(preview.file);
+      if (result.hasChanges) {
+        // Not `MoodCubit.save`: importing is not logging, so there is no
+        // rating prompt, analytics event or tab change.
+        unawaited(moods.fetchAll());
+        unawaited(calendar.refresh());
+        widget.onImported?.call();
+      }
+      say(
+        strings.importDone(
+          result.additions.length,
+          result.noteCompletions.length,
+        ),
+      );
+    } on MoodHistoryImportException catch (rejected) {
+      say(
+        switch (rejected.error) {
+          MoodHistoryImportError.invalidFile => strings.importInvalidFile,
+          MoodHistoryImportError.newerVersion => strings.importNewerVersion,
+        },
+      );
+    } catch (_) {
+      // The use case already reports failed writes, without the contents.
+      say(strings.importFailed);
+    } finally {
+      _running = false;
+      _setBusy(false);
+    }
+  }
+
+  /// Reads the picked file and always removes the picker's copy of it.
+  Future<MoodHistoryImportPreview> _preview(
+    ImportMoodHistoryUseCase importHistory,
+    PickedHistoryFile picked,
+  ) async {
+    try {
+      final List<int> bytes;
+      try {
+        if (await picked.length() > maxMoodHistoryImportBytes) {
+          throw const MoodHistoryImportException(
+            MoodHistoryImportError.invalidFile,
+          );
+        }
+        bytes = await picked.read();
+      } catch (_) {
+        throw const MoodHistoryImportException(
+          MoodHistoryImportError.invalidFile,
+        );
+      }
+      return await importHistory.preview(bytes);
+    } finally {
+      await picked.discard();
+    }
+  }
+
+  void _setBusy(bool busy) {
+    if (mounted) setState(() => _busy = busy);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final strings = AppStrings.of(context);
+    return _SettingsRow(
+      icon: Icons.file_download_outlined,
+      tone: MoodTone.neutral,
+      title: _busy ? strings.importingHistory : strings.importHistoryTitle,
+      semanticLabel:
+          _busy ? strings.importingHistory : strings.importHistorySemanticLabel,
+      enabled: !_busy,
+      busy: _busy,
+      onTap: () => unawaited(_import()),
     );
   }
 }

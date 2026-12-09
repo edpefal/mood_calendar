@@ -39,6 +39,8 @@ import 'features/onboarding/presentation/screens/onboarding_flow.dart';
 import 'features/mood/data/repositories/mood_repository_impl.dart';
 import 'features/mood/data/services/rating_prompt_service.dart';
 import 'features/mood/data/services/json_mood_history_exporter.dart';
+import 'features/mood/data/services/json_mood_history_reader.dart';
+import 'features/mood/domain/usecases/import_mood_history_usecase.dart';
 import 'features/mood/domain/usecases/export_mood_history_usecase.dart';
 import 'features/mood/domain/usecases/get_moods_for_month_usecase.dart';
 import 'features/mood/domain/usecases/get_monthly_mood_summary_usecase.dart';
@@ -174,6 +176,12 @@ void main() async {
       telemetry: telemetry,
     ),
   );
+  final importMoodHistory = ImportMoodHistoryUseCase(
+    reader: JsonMoodHistoryReader(),
+    repository: repository,
+    logger: appLogger,
+    telemetry: telemetry,
+  );
   final ratingPromptService = RatingPromptService(
     getMoods: GetMoodsUseCase(repository),
     stateDataSource: RatingPromptLocalDataSource(settingsBox),
@@ -248,6 +256,9 @@ void main() async {
         ),
         RepositoryProvider<ExportMoodHistoryUseCase>.value(
           value: exportMoodHistory,
+        ),
+        RepositoryProvider<ImportMoodHistoryUseCase>.value(
+          value: importMoodHistory,
         ),
       ],
       child: MultiBlocProvider(

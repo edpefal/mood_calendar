@@ -65,19 +65,24 @@ void main() {
 
     expect(result.fileName, 'mood-history-20260403-101112.json');
     expect(result.entryCount, 2);
-    expect(payload['formatVersion'], 1);
+    expect(payload['formatVersion'], 2);
     expect(payload['entryCount'], 2);
     expect(
       payload['generatedAt'],
       DateTime(2026, 4, 3, 10, 11, 12).toUtc().toIso8601String(),
     );
     expect(entries, [
-      {'date': '2026-04-01', 'mood': 'happy', 'note': null},
-      {'date': '2026-04-02', 'mood': 'calm', 'note': 'Quiet day'},
+      {'date': '2026-04-01', 'mood': 'happy', 'note': null, 'loggedAt': null},
+      {
+        'date': '2026-04-02',
+        'mood': 'calm',
+        'note': 'Quiet day',
+        'loggedAt': null,
+      },
     ]);
   });
 
-  test('entries carry only date, stable mood id and note', () async {
+  test('entries carry only date, stable mood id, note and log time', () async {
     final result = await buildExporter([
       MoodEntry(
         date: DateTime(2026, 4, 2),
@@ -88,26 +93,28 @@ void main() {
     final raw = await File(result.filePath).readAsString();
     final entry = (await readPayload(result))['entries'][0] as Map;
 
-    expect(entry.keys, unorderedEquals(['date', 'mood', 'note']));
+    expect(
+      entry.keys,
+      unorderedEquals(['date', 'mood', 'note', 'loggedAt']),
+    );
     expect(raw, isNot(contains('intensity')));
     expect(raw, isNot(contains('assets/')));
   });
 
-  test('never writes the time an entry was logged', () async {
-    final exporter = buildExporter([
+  test('writes the time an entry was logged as local time', () async {
+    final result = await buildExporter([
       MoodEntry(
         date: DateTime(2026, 4, 1),
         mood: 'assets/icon/calm.svg',
         intensity: 2,
         loggedAt: DateTime(2026, 4, 1, 21, 2),
       ),
-    ]);
+    ]).exportHistory();
 
-    final result = await exporter.exportHistory();
-    final raw = await File(result.filePath).readAsString();
-
-    expect(raw, isNot(contains('loggedAt')));
-    expect(raw, isNot(contains('21:02')));
+    expect(
+      (await readPayload(result))['entries'][0]['loggedAt'],
+      '2026-04-01T21:02:00.000',
+    );
   });
 
   test('sorts entries by date ascending whatever the stored order', () async {
@@ -216,6 +223,9 @@ void main() {
 }
 
 class _FakeMoodRepository implements MoodRepository {
+  @override
+  Future<void> saveMoods(List<MoodEntry> entries) async {}
+
   const _FakeMoodRepository(this._entries);
 
   final List<MoodEntry> _entries;

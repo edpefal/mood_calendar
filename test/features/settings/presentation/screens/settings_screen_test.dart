@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -11,10 +13,20 @@ import 'package:mood_calendar/core/settings/domain/entities/app_theme_preference
 import 'package:mood_calendar/core/settings/domain/repositories/app_settings_repository.dart';
 import 'package:mood_calendar/core/theme/app_theme.dart';
 import 'package:mood_calendar/core/theme/theme_cubit.dart';
+import 'package:mood_calendar/features/mood/data/services/history_file_picker.dart';
+import 'package:mood_calendar/features/mood/data/services/json_mood_history_reader.dart';
 import 'package:mood_calendar/features/mood/data/services/rating_prompt_service.dart';
+import 'package:mood_calendar/features/mood/domain/entities/mood_entry.dart';
 import 'package:mood_calendar/features/mood/domain/entities/mood_history_export_result.dart';
 import 'package:mood_calendar/features/mood/domain/services/mood_history_exporter.dart';
 import 'package:mood_calendar/features/mood/domain/usecases/export_mood_history_usecase.dart';
+import 'package:mood_calendar/features/mood/domain/usecases/get_moods_for_month_usecase.dart';
+import 'package:mood_calendar/features/mood/domain/usecases/get_monthly_mood_summary_usecase.dart';
+import 'package:mood_calendar/features/mood/domain/usecases/get_moods_usecase.dart';
+import 'package:mood_calendar/features/mood/domain/usecases/import_mood_history_usecase.dart';
+import 'package:mood_calendar/features/mood/domain/usecases/save_mood_usecase.dart';
+import 'package:mood_calendar/features/mood/presentation/bloc/calendar_cubit.dart';
+import 'package:mood_calendar/features/mood/presentation/bloc/mood_cubit.dart';
 import 'package:mood_calendar/features/note_lock/presentation/bloc/note_lock_cubit.dart';
 import 'package:mood_calendar/features/purchases/domain/entities/subscription_plan.dart';
 import 'package:mood_calendar/features/purchases/domain/entities/subscription_status.dart';
@@ -26,6 +38,7 @@ import '../../../../support/app_harness.dart';
 import '../../../../support/fake_analytics_reporter.dart';
 import '../../../../support/fake_mood_entitlements_repository.dart';
 import '../../../../support/fake_note_lock_authenticator.dart';
+import '../../../../support/in_memory_mood_repository.dart';
 
 void main() {
   late _FakeSettingsRepository repository;
@@ -42,6 +55,11 @@ void main() {
   late FakeNoteLockAuthenticator authenticator;
   late NoteLockCubit noteLockCubit;
   late bool notificationPermission;
+  late InMemoryMoodRepository moods;
+  late HistoryFilePicker pickHistory;
+  late int historyImportedCalls;
+  late MoodCubit moodCubit;
+  late CalendarCubit calendarCubit;
 
   Future<void> pumpScreen(
     WidgetTester tester, {
@@ -61,9 +79,35 @@ void main() {
           RepositoryProvider<ExportMoodHistoryUseCase>.value(
             value: ExportMoodHistoryUseCase(exporter),
           ),
+          RepositoryProvider<ImportMoodHistoryUseCase>.value(
+            value: ImportMoodHistoryUseCase(
+              reader: JsonMoodHistoryReader(now: () => DateTime(2026, 4, 10)),
+              repository: moods,
+              logger: const _SilentLogger(),
+              telemetry: telemetry,
+            ),
+          ),
         ],
         child: MultiBlocProvider(
           providers: [
+            BlocProvider(
+              lazy: false,
+              create: (_) => moodCubit = MoodCubit(
+                saveMood: SaveMoodUseCase(moods),
+                getMoods: GetMoodsUseCase(moods),
+                logger: const _SilentLogger(),
+                telemetry: telemetry,
+              ),
+            ),
+            BlocProvider(
+              lazy: false,
+              create: (_) => calendarCubit = CalendarCubit(
+                initialMonth: DateTime(2026, 4),
+                getMonthlyMoodSummary: GetMonthlyMoodSummaryUseCase(
+                  GetMoodsForMonthUseCase(moods),
+                ),
+              ),
+            ),
             BlocProvider.value(value: themeCubit),
             BlocProvider.value(value: noteLockCubit),
             BlocProvider(
@@ -100,6 +144,8 @@ void main() {
               home: SettingsScreen(
                 openUrl: (url) => openUrl(url),
                 shareFile: (path, origin) async => sharedFiles.add(path),
+                pickHistoryFile: () => pickHistory(),
+                onHistoryImported: () => historyImportedCalls++,
               ),
             ),
           ),
@@ -128,6 +174,9 @@ void main() {
     telemetry = RecordingTelemetry();
     authenticator = FakeNoteLockAuthenticator();
     notificationPermission = true;
+    moods = InMemoryMoodRepository();
+    pickHistory = () async => null;
+    historyImportedCalls = 0;
     noteLockCubit = NoteLockCubit(
       authenticator: authenticator,
       telemetry: telemetry,
@@ -904,6 +953,305 @@ void main() {
     });
   });
 
+  group('import history', () {
+    PickedHistoryFile fileWith(String contents) =>
+        _FakePickedFile(utf8.encode(contents));
+
+    String history(
+      List<(String, String, String?)> rows, {
+      int version = 2,
+    }) =>
+        jsonEncode({
+          'formatVersion': version,
+          'entries': [
+            for (final (date, mood, note) in rows)
+              {'date': date, 'mood': mood, 'note': note, 'loggedAt': null},
+          ],
+        });
+
+    void picks(String contents) {
+      pickHistory = () async => fileWith(contents);
+    }
+
+    MoodEntry local(int day, String mood) => MoodEntry(
+          date: DateTime(2026, 4, day),
+          mood: 'assets/icon/$mood.svg',
+          intensity: 1,
+        );
+
+    Future<void> tapImport(WidgetTester tester) async {
+      await tester.tap(find.text('Import history'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> confirm(WidgetTester tester) async {
+      await tester.tap(find.widgetWithText(TextButton, 'Import'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the row sits right under the export row', (tester) async {
+      await pumpScreen(tester);
+
+      final export = tester.getTopLeft(find.text('Export history')).dy;
+      final import = tester.getTopLeft(find.text('Import history')).dy;
+      final analytics =
+          tester.getTopLeft(find.text('Share anonymous usage data')).dy;
+      expect(import, greaterThan(export));
+      expect(import, lessThan(analytics));
+      expect(
+        find.bySemanticsLabel(
+          'Import a mood history file exported from Mood Calendar',
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('closing the picker changes nothing and says nothing',
+        (tester) async {
+      await pumpScreen(tester);
+
+      await tapImport(tester);
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.text('Import history'), findsOneWidget);
+      expect(moods.entries, isEmpty);
+    });
+
+    testWidgets('shows a summary of counts, without any content',
+        (tester) async {
+      moods = InMemoryMoodRepository([local(1, 'calm'), local(2, 'happy')]);
+      picks(history([
+        ('2026-04-01', 'calm', 'secret diary'),
+        ('2026-04-02', 'sad', null),
+        ('2026-04-03', 'calm', 'another secret'),
+        ('2026-04-04', 'retired', null),
+      ]));
+      await pumpScreen(tester);
+
+      await tapImport(tester);
+
+      expect(find.text('New entries: 1'), findsOneWidget);
+      expect(find.text('Notes to add: 1'), findsOneWidget);
+      expect(find.text('Kept as they are on this device: 1'), findsOneWidget);
+      expect(find.text("Can't be imported: 1"), findsOneWidget);
+      expect(find.textContaining('secret'), findsNothing);
+      expect(moods.entries, hasLength(2));
+    });
+
+    testWidgets('cancelling the summary changes nothing', (tester) async {
+      picks(history([('2026-04-03', 'calm', null)]));
+      await pumpScreen(tester);
+      await tapImport(tester);
+
+      await tester.tap(find.widgetWithText(TextButton, 'Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(moods.entries, isEmpty);
+      expect(historyImportedCalls, 0);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(find.text('Import history'), findsOneWidget);
+    });
+
+    testWidgets('confirming imports, refreshes the app and reports it',
+        (tester) async {
+      picks(history([
+        ('2026-04-01', 'calm', null),
+        ('2026-04-02', 'sad', 'n'),
+        ('2026-04-03', 'happy', null),
+      ]));
+      await pumpScreen(tester);
+      await tapImport(tester);
+
+      await confirm(tester);
+
+      expect(moods.entries, hasLength(3));
+      expect(
+        find.text('Import complete. New entries: 3. Notes added: 0.'),
+        findsOneWidget,
+      );
+      expect(
+        moodCubit.state.maybeWhen(loaded: (m) => m.length, orElse: () => -1),
+        3,
+      );
+      expect(calendarCubit.state.summary?.entries, hasLength(3));
+      expect(historyImportedCalls, 1);
+      // Importing is not logging: no rating prompt, offer or analytics.
+      expect(ratingPromptService.maybeRequestCalls, 0);
+      expect(find.text('Understand how you feel'), findsNothing);
+      expect(telemetry.events, isEmpty);
+    });
+
+    testWidgets('says so when there is nothing new, without asking',
+        (tester) async {
+      moods = InMemoryMoodRepository([local(1, 'calm')]);
+      picks(history([('2026-04-01', 'calm', null)]));
+      await pumpScreen(tester);
+
+      await tapImport(tester);
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text("There's nothing new to import."), findsOneWidget);
+      expect(historyImportedCalls, 0);
+    });
+
+    testWidgets('nothing new still reports what cannot be imported',
+        (tester) async {
+      picks(history([('2026-04-01', 'retired', null)]));
+      await pumpScreen(tester);
+
+      await tapImport(tester);
+
+      expect(
+        find.text(
+          "There's nothing new to import. Can't be imported: 1",
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('rejects a file that is not a history', (tester) async {
+      picks('date,mood');
+      await pumpScreen(tester);
+
+      await tapImport(tester);
+
+      expect(
+        find.text("That file isn't a valid Mood Calendar history."),
+        findsOneWidget,
+      );
+      expect(moods.entries, isEmpty);
+    });
+
+    testWidgets('asks to update for a newer format', (tester) async {
+      picks(history([], version: 3));
+      await pumpScreen(tester);
+
+      await tapImport(tester);
+
+      expect(
+        find.textContaining('comes from a newer version'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('does not even read a file over 10 MB', (tester) async {
+      final huge = _FakePickedFile.ofSize(10 * 1024 * 1024 + 1);
+      pickHistory = () async => huge;
+      await pumpScreen(tester);
+
+      await tapImport(tester);
+
+      expect(huge.reads, 0);
+      expect(huge.discards, 1);
+      expect(
+        find.text("That file isn't a valid Mood Calendar history."),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a file that cannot be read is not a valid history',
+        (tester) async {
+      final unreadable = _FakePickedFile.ofSize(10, failRead: true);
+      pickHistory = () async => unreadable;
+      await pumpScreen(tester);
+
+      await tapImport(tester);
+
+      expect(unreadable.discards, 1);
+      expect(
+        find.text("That file isn't a valid Mood Calendar history."),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a failed picker or write shows an error and stays usable',
+        (tester) async {
+      pickHistory = () async => throw StateError('no picker');
+      await pumpScreen(tester);
+
+      await tapImport(tester);
+
+      expect(find.textContaining('could not import'), findsOneWidget);
+      ScaffoldMessenger.of(tester.element(find.byType(SettingsScreen)))
+          .clearSnackBars();
+      await tester.pumpAndSettle();
+
+      moods.failBatch = true;
+      picks(history([('2026-04-03', 'calm', null)]));
+      await tapImport(tester);
+      await confirm(tester);
+
+      expect(find.textContaining('could not import'), findsOneWidget);
+      expect(historyImportedCalls, 0);
+      expect(find.text('Import history'), findsOneWidget);
+    });
+
+    testWidgets('a second tap while importing does not start another',
+        (tester) async {
+      final gate = Completer<PickedHistoryFile?>();
+      var picked = 0;
+      pickHistory = () {
+        picked++;
+        return gate.future;
+      };
+      await pumpScreen(tester);
+
+      await tester.tap(find.text('Import history'));
+      await tester.pump();
+      await tester.tap(find.text('Importing your history...'));
+      await tester.pump();
+      expect(picked, 1);
+
+      gate.complete(null);
+      await tester.pumpAndSettle();
+      expect(find.text('Import history'), findsOneWidget);
+    });
+
+    testWidgets('does not ask to unlock with the note lock on', (tester) async {
+      noteLockCubit = NoteLockCubit(
+        authenticator: authenticator,
+        telemetry: telemetry,
+        enabled: true,
+        isSubscribed: () => false,
+      );
+      picks(history([('2026-04-03', 'calm', 'private')]));
+      await pumpScreen(tester);
+      await tapImport(tester);
+
+      await confirm(tester);
+
+      expect(authenticator.reasons, isEmpty);
+      expect(noteLockCubit.state.unlocked, isFalse);
+      expect(moods.entries.single.note, 'private');
+    });
+
+    testWidgets('imports a premium mood without a subscription',
+        (tester) async {
+      picks(history([('2026-04-03', 'brave', null)]));
+      await pumpScreen(tester);
+      await tapImport(tester);
+
+      await confirm(tester);
+
+      expect(moods.entries.single.mood, 'assets/icon/brave.svg');
+      expect(find.text('Understand how you feel'), findsNothing);
+    });
+
+    testWidgets('uses the device language', (tester) async {
+      picks(history([('2026-04-03', 'calm', null)]));
+      await pumpScreen(tester, locale: const Locale('fr'));
+
+      await tester.tap(find.text("Importer l'historique"));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Nouvelles entrées : 1'), findsOneWidget);
+      await tester.tap(find.widgetWithText(TextButton, 'Importer'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Importation terminée'), findsOneWidget);
+    });
+  });
+
   group('export history', () {
     testWidgets('lives under Privacy and data', (tester) async {
       await pumpScreen(tester);
@@ -984,6 +1332,34 @@ void main() {
       expect(find.text('Verlauf exportieren'), findsOneWidget);
     });
   });
+}
+
+/// A picked file that counts how it is used.
+class _FakePickedFile implements PickedHistoryFile {
+  _FakePickedFile(this.bytes)
+      : size = bytes.length,
+        failRead = false;
+
+  _FakePickedFile.ofSize(this.size, {this.failRead = false}) : bytes = const [];
+
+  final List<int> bytes;
+  final int size;
+  final bool failRead;
+  int reads = 0;
+  int discards = 0;
+
+  @override
+  Future<int> length() async => size;
+
+  @override
+  Future<Uint8List> read() async {
+    reads++;
+    if (failRead) throw StateError('cannot read');
+    return Uint8List.fromList(bytes);
+  }
+
+  @override
+  Future<void> discard() async => discards++;
 }
 
 class _FakeHistoryExporter implements MoodHistoryExporter {

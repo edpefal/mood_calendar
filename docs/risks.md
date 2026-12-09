@@ -184,7 +184,7 @@ Riesgos aceptados del change `redesign-block-3-onboarding-note-lock`.
 El bloqueo es una barrera de la interfaz: el texto de las notas sigue guardado sin cifrar en la caja de Hive y entra en las copias de seguridad del dispositivo. Quien tenga acceso al sistema de archivos (por ejemplo, un dispositivo con jailbreak o una copia sin cifrar) puede leerlas. La app nunca dice que las notas estén "cifradas". Cifrar la caja de notas queda como mejora futura (`backlog.md`).
 
 ### El respaldo del dispositivo restaura los datos (decidido el 2026-11-12)
-El manifiesto de Android declara `allowBackup="true"` a propósito: al reinstalar o en un teléfono nuevo, la copia de Google restaura las cajas de Hive (entradas, notas, ajustes, bloqueo de notas activo y que el onboarding ya se hizo), y en iOS pasa lo mismo con la copia de iCloud. Se acepta porque quien cambia de teléfono espera recuperar su diario y la app no tiene importación de su JSON. Lo que implica: las notas, sin cifrar, entran en el respaldo de la cuenta de Apple o de Google del usuario (no las recibimos nosotros), y borrar la app no borra esa copia. La política de privacidad (`site/privacy/` y `site/es/privacy/`) lo dice. Para repetir el onboarding en pruebas hay que borrar los datos de la app. Excluir las notas no es posible sin perder también las entradas: viven en la misma caja.
+El manifiesto de Android declara `allowBackup="true"` a propósito: al reinstalar o en un teléfono nuevo, la copia de Google restaura las cajas de Hive (entradas, notas, ajustes, bloqueo de notas activo y que el onboarding ya se hizo), y en iOS pasa lo mismo con la copia de iCloud. Se acepta porque quien cambia de teléfono espera recuperar su diario. La app ya puede importar su propio JSON (también entre iPhone y Android), pero solo sirve a quien exportó antes, así que el respaldo del sistema sigue siendo lo único automático. Lo que implica: las notas, sin cifrar, entran en el respaldo de la cuenta de Apple o de Google del usuario (no las recibimos nosotros), y borrar la app no borra esa copia. La política de privacidad (`site/privacy/` y `site/es/privacy/`) lo dice. Para repetir el onboarding en pruebas hay que borrar los datos de la app. Excluir las notas no es posible sin perder también las entradas: viven en la misma caja.
 
 ### Sin código en el dispositivo el bloqueo no se aplica
 Si con el bloqueo activo el dispositivo deja de tener biometría y código, las notas se muestran en vez de quedar ilegibles. Quien quita el código del dispositivo ya entrega el teléfono desbloqueado; perder las notas por una configuración del teléfono sería peor.
@@ -194,4 +194,20 @@ Activarlo exige Premium, pero un bloqueo activo sigue aplicándose y se puede ap
 
 ### El texto sigue en la vista previa del selector de apps
 No hay "privacy screen" ni `FLAG_SECURE`: la miniatura de la app en el selector de apps puede mostrar el texto de una nota que estaba a la vista. Queda fuera de este change.
+
+## Importar historial
+
+Riesgos aceptados del change `import-mood-history`.
+
+### No es un respaldo automático
+Importar solo recupera lo que el usuario exportó antes. No salva los datos de quien pierde el teléfono sin haber exportado y sin respaldo del sistema. Ni la app ni el sitio deben presentarlo como respaldo automático.
+
+### Un archivo editado a mano se importa como cualquier otro
+No hay firma: se pueden crear entradas, también con moods premium. Es historial local y no desbloquea nada.
+
+### Completar una nota con el Log editando hoy
+Si el Log está editando la entrada de hoy y una importación le completa la nota, guardar después la pisa. Es la misma situación que con el Apple Watch: gana la acción explícita de guardar.
+
+### El selector de archivos en iOS depende de la versión fijada
+`file_picker` 11.0.3 busca la ventana en `UIApplication.windows`, una API que Apple marca como obsoleta. Revisarlo al subir el Flutter del CI, y **probar el selector en un simulador o dispositivo**: los tests lo inyectan y no detectan que no abra.
 
