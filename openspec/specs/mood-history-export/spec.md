@@ -35,15 +35,19 @@ Mientras se genera el archivo, la fila SHALL mostrar que está exportando y SHAL
 - **THEN** la app muestra un mensaje de error, no abre la hoja de compartir y la fila vuelve a estar disponible
 
 ### Requirement: Contenido del archivo exportado
-El archivo SHALL ser JSON codificado en UTF-8 y SHALL incluir en su raíz la versión del formato (`formatVersion`, valor 1), la fecha y hora de generación en UTC (`generatedAt`), la cantidad de entradas (`entryCount`) y la lista de entradas (`entries`) ordenada por fecha ascendente. Cada entrada SHALL contener únicamente la fecha (`date`, formato `YYYY-MM-DD`), el id estable del mood (`mood`, por ejemplo `calm`) y la nota (`note`, nula si no hay). El archivo NO SHALL incluir `intensity` ni rutas de assets.
+El archivo SHALL ser JSON codificado en UTF-8 y SHALL incluir en su raíz la versión del formato (`formatVersion`, valor 2), la fecha y hora de generación en UTC (`generatedAt`), la cantidad de entradas (`entryCount`) y la lista de entradas (`entries`) ordenada por fecha ascendente. Cada entrada SHALL contener únicamente la fecha (`date`, formato `YYYY-MM-DD`), el id estable del mood (`mood`, por ejemplo `calm`), la nota (`note`, nula si no hay) y la hora de registro (`loggedAt`, hora local sin zona horaria en formato ISO 8601, nula si la entrada no la tiene). El archivo NO SHALL incluir `intensity` ni rutas de assets.
 
 #### Scenario: Estructura de una entrada
-- **WHEN** se exporta una Mood Entry del 2026-04-02 con mood calm y nota "Quiet day"
-- **THEN** la entrada exportada es `{"date": "2026-04-02", "mood": "calm", "note": "Quiet day"}`
+- **WHEN** se exporta una Mood Entry del 2026-04-02 con mood calm, nota "Quiet day" y hora de registro 21:02 de ese día
+- **THEN** la entrada exportada es `{"date": "2026-04-02", "mood": "calm", "note": "Quiet day", "loggedAt": "2026-04-02T21:02:00.000"}`
 
 #### Scenario: Entrada sin nota
 - **WHEN** se exporta una Mood Entry sin nota
 - **THEN** su campo `note` es nulo
+
+#### Scenario: Entrada sin hora de registro
+- **WHEN** se exporta una Mood Entry sin hora de registro
+- **THEN** su campo `loggedAt` es nulo
 
 #### Scenario: Orden de las entradas
 - **WHEN** el usuario tiene entradas de varios días guardadas en cualquier orden
