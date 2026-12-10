@@ -33,4 +33,4 @@
 ## 6. Documentación y sitio
 
 - [x] 6.1 Actualizar `CLAUDE.md`, `docs/risks.md` (la app ya importa su JSON) y `backlog.md`
-- [ ] 6.2 PR aparte para `site/privacy/`, `site/support/` y sus versiones `es/` (importación, hora de registro en el export y fecha de última actualización); mergearlo cuando la versión esté publicada
+- [x] 6.2 PR aparte para `site/privacy/`, `site/support/` y sus versiones `es/` (importación, hora de registro en el export y fecha de última actualización); mergearlo cuando la versión esté publicada. **Hecho (2026-12-09)**: PR #165 mergeado tras publicarse la 1.11.0 en las dos tiendas, y #166 corrigió la mención a la pestaña Tienda
