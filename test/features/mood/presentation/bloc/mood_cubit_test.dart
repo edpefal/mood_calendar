@@ -41,6 +41,33 @@ void main() {
     await cubit.close();
   });
 
+  test('has_tags says whether the day has tags, never which', () async {
+    final repository = _FakeMoodRepository();
+    final telemetry = _FakeAppTelemetry();
+    final cubit = MoodCubit(
+      saveMood: SaveMoodUseCase(repository),
+      getMoods: GetMoodsUseCase(repository),
+      logger: const _TestAppLogger(),
+      telemetry: telemetry,
+    );
+
+    await cubit.save(
+      MoodEntry(
+        date: DateTime(2026, 4, 1),
+        mood: 'assets/icon/calm.svg',
+        intensity: 2,
+        tags: const ['Therapy'],
+      ),
+    );
+
+    final properties = telemetry.events.single.properties;
+    expect(properties['has_tags'], 'true');
+    expect(properties.containsKey('tags'), isFalse);
+    expect(properties.values.any((v) => '$v'.contains('Therapy')), isFalse);
+
+    await cubit.close();
+  });
+
   test('stamps the entry with the time it is saved and keeps it out of events',
       () async {
     final repository = _FakeMoodRepository();

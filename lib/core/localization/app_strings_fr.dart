@@ -615,6 +615,55 @@ class AppStringsFr extends AppStrings {
   @override
   String get noteLockedLabel => 'Note verrouillée';
   @override
+  String get tagsPill => 'Étiquettes';
+  @override
+  String tagsPillWithCount(int count) => 'Étiquettes · $count';
+  @override
+  String get tagsSheetTitle => 'Étiquettes du jour';
+  @override
+  String get tagsNewHint => 'Nouvelle étiquette';
+  @override
+  String get tagsSuggestions => 'Suggestions';
+  @override
+  String get tagsDone => 'Terminé';
+  @override
+  String get tagsEdit => 'Modifier';
+  @override
+  String get tagsRename => 'Renommer';
+  @override
+  String get tagsDelete => 'Supprimer';
+  @override
+  String get tagsRenameTitle => 'Renommer l\'étiquette';
+  @override
+  String get tagsMergeAction => 'Fusionner';
+  @override
+  String tagsDays(int count) => count == 1 ? '1 jour' : '$count jours';
+  @override
+  String tagsDeleteConfirm(String name, int days) =>
+      'Retirer « $name » de ${tagsDays(days)} ? Vos entrées restent.';
+  @override
+  String tagsMergeConfirm(String name) =>
+      '« $name » existe déjà. Les fusionner ?';
+  @override
+  String get tagsLockedLabel => 'Étiquettes verrouillées';
+  @override
+  String get tagsPremiumCapsule => 'Plus d\'étiquettes avec Premium';
+  @override
+  String get tagsReasonUnlock => 'Déverrouillez pour voir vos étiquettes';
+  @override
+  List<String> get tagSuggestions => const [
+        'Sport',
+        'Travail',
+        'Sommeil',
+        'Amis',
+        'Famille',
+        'Couple',
+        'Café',
+        'Plein air',
+        'Études',
+        'Repos'
+      ];
+  @override
   String get noteLockedUnlockAction => 'Déverrouiller';
   @override
   String get noteLockedSemantics =>

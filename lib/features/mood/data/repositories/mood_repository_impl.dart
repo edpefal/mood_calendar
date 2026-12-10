@@ -34,6 +34,7 @@ class MoodRepositoryImpl implements MoodRepository {
       note: entry.note,
       intensity: entry.intensity,
       loggedAt: loggedAt,
+      tags: _storedTags(entry.tags),
     );
     await moodBox.put(MoodStorageKeys.forDate(normalizedDate), model);
     logger.debug(
@@ -55,6 +56,7 @@ class MoodRepositoryImpl implements MoodRepository {
           note: entry.note,
           intensity: entry.intensity,
           loggedAt: entry.loggedAt,
+          tags: _storedTags(entry.tags),
         ),
     });
     logger.debug(
@@ -103,6 +105,7 @@ class MoodRepositoryImpl implements MoodRepository {
         note: mood.note,
         intensity: mood.intensity,
         loggedAt: mood.loggedAt,
+        tags: mood.tags,
       );
 
       if (rawKey != normalizedKey || mood.date != normalizedDate) {
@@ -143,6 +146,12 @@ class MoodRepositoryImpl implements MoodRepository {
       note: model.note,
       intensity: intensity,
       loggedAt: model.loggedAt,
+      tags: model.tags ?? const [],
     );
   }
+
+  /// An entry without tags is stored with a null field, like the ones saved
+  /// before tags existed.
+  List<String>? _storedTags(List<String> tags) =>
+      tags.isEmpty ? null : List.unmodifiable(tags);
 }

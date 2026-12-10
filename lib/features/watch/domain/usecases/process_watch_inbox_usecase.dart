@@ -83,6 +83,7 @@ class ProcessWatchInboxUseCase {
           date: date,
           mood: definition.assetPath,
           note: existing?.note,
+          tags: existing?.tags ?? const [],
           intensity: definition.intensity,
           loggedAt: chosenAtByDate[date],
         ),

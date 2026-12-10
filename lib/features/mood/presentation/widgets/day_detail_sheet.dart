@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../tags/presentation/widgets/tag_chips.dart';
 import '../../../../core/localization/app_strings.dart';
 import '../../../../core/theme/brand_colors.dart';
 import '../../../../core/widgets/gradient_pill_button.dart';
@@ -166,6 +167,10 @@ class DayDetailSheet extends StatelessWidget {
                         color: palette.text,
                       ),
                 ),
+              if (entry.tags.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                TagChips(entry.tags),
+              ],
               const SizedBox(height: 20),
               GradientPillButton(
                 label: strings.editEntryButton,

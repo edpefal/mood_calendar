@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -25,6 +26,9 @@ import '../../domain/services/mood_definition_resolver.dart';
 import '../../domain/services/mood_streak_calculator.dart';
 import '../bloc/calendar_cubit.dart';
 import '../bloc/mood_cubit.dart';
+import '../../../tags/presentation/widgets/tag_chips.dart';
+import '../../../tags/presentation/widgets/tags_pill.dart';
+import '../../../tags/presentation/widgets/tags_sheet.dart';
 import '../widgets/mood_category_grid.dart';
 import '../widgets/note_editor_sheet.dart';
 
@@ -72,6 +76,10 @@ class LogScreen extends StatefulWidget {
 class _LogScreenState extends State<LogScreen> {
   final TextEditingController _noteController = TextEditingController();
 
+  /// The tags of the day being edited. They are written with the entry when the
+  /// user taps Save, like the note.
+  final ValueNotifier<List<String>> _tags = ValueNotifier(const []);
+
   MoodDefinition? _selected;
   List<MoodEntry> _entries = const [];
 
@@ -109,6 +117,7 @@ class _LogScreenState extends State<LogScreen> {
   @override
   void dispose() {
     _noteController.dispose();
+    _tags.dispose();
     super.dispose();
   }
 
@@ -147,7 +156,8 @@ class _LogScreenState extends State<LogScreen> {
     final justSaved = pending != null &&
         entry != null &&
         entry.mood == pending.mood &&
-        (entry.note ?? '') == (pending.note ?? '');
+        (entry.note ?? '') == (pending.note ?? '') &&
+        listEquals(entry.tags, pending.tags);
 
     setState(() {
       _entries = entries;
@@ -179,6 +189,7 @@ class _LogScreenState extends State<LogScreen> {
   void _adopt(MoodEntry entry) {
     _selected = MoodDefinitionResolver.byAssetPath(entry.mood);
     _noteController.text = entry.note ?? '';
+    _tags.value = List.of(entry.tags);
   }
 
   MoodEntry? _findEntry(List<MoodEntry> entries, DateTime date) {
@@ -240,6 +251,13 @@ class _LogScreenState extends State<LogScreen> {
     ));
   }
 
+  Future<void> _openTags() => showTagsSheet(
+        context,
+        tags: _tags,
+        date: _date,
+        entries: _entries,
+      );
+
   void _save() {
     final mood = _selected;
     if (mood == null || _isSaving) return;
@@ -261,6 +279,7 @@ class _LogScreenState extends State<LogScreen> {
       mood: mood.assetPath,
       note: note.isEmpty ? null : note,
       intensity: mood.intensity,
+      tags: _tags.value,
     );
     setState(() {
       _isSaving = true;
@@ -491,6 +510,20 @@ class _LogScreenState extends State<LogScreen> {
             },
           ),
         ),
+        const SizedBox(height: 8),
+        BlocBuilder<NoteLockCubit, NoteLockState>(
+          builder: (context, lock) => ValueListenableBuilder<List<String>>(
+            valueListenable: _tags,
+            builder: (context, tags, _) => Align(
+              alignment: Alignment.centerLeft,
+              child: TagsPill(
+                count: tags.length,
+                concealed: lock.conceals && _entry?.tags.isNotEmpty == true,
+                onTap: () => unawaited(_openTags()),
+              ),
+            ),
+          ),
+        ),
         const SizedBox(height: 12),
         Center(
           child: ConstrainedBox(
@@ -641,6 +674,10 @@ class _LogScreenState extends State<LogScreen> {
                     color: palette.text,
                   ),
                 ),
+              if (entry.tags.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                TagChips(entry.tags),
+              ],
               const SizedBox(height: 14),
               Align(
                 alignment: Alignment.centerLeft,

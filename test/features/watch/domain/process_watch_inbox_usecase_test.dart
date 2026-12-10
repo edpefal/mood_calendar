@@ -53,6 +53,31 @@ void main() {
     expect(channel.acks.single, ['a']);
   });
 
+  test('reemplaza el mood y conserva las etiquetas del día', () async {
+    final repository = InMemoryMoodRepository([
+      MoodEntry(
+        date: DateTime(2026, 11, 2),
+        mood: happy,
+        note: 'buen día',
+        intensity: 1,
+        tags: const ['Work', 'Sleep'],
+      ),
+    ]);
+    final channel = FakeWatchChannel(inbox: [_choice('a', 'sad')]);
+
+    await build(repository, channel)();
+
+    final saved = repository.entries.single;
+    expect(saved.mood, 'assets/icon/sad.svg');
+    expect(saved.tags, ['Work', 'Sleep']);
+  });
+
+  test('la elección del reloj no lleva etiquetas', () {
+    final choice = _choice('a', 'calm');
+
+    expect(choice.toString().toLowerCase(), isNot(contains('tag')));
+  });
+
   test('reemplaza el mood y conserva la nota existente', () async {
     final repository = InMemoryMoodRepository([
       MoodEntry(

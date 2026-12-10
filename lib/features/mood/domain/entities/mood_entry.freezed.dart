@@ -29,6 +29,10 @@ mixin _$MoodEntry {
   /// before it existed; the repository keeps it while the mood is unchanged.
   DateTime? get loggedAt => throw _privateConstructorUsedError;
 
+  /// Day tags in the order they were chosen. Empty for entries saved before
+  /// they existed. Every path that rewrites an entry must carry them over.
+  List<String> get tags => throw _privateConstructorUsedError;
+
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
   @JsonKey(ignore: true)
   $MoodEntryCopyWith<MoodEntry> get copyWith =>
@@ -45,7 +49,8 @@ abstract class $MoodEntryCopyWith<$Res> {
       String mood,
       String? note,
       int intensity,
-      DateTime? loggedAt});
+      DateTime? loggedAt,
+      List<String> tags});
 }
 
 /// @nodoc
@@ -66,6 +71,7 @@ class _$MoodEntryCopyWithImpl<$Res, $Val extends MoodEntry>
     Object? note = freezed,
     Object? intensity = null,
     Object? loggedAt = freezed,
+    Object? tags = null,
   }) {
     return _then(_value.copyWith(
       date: null == date
@@ -88,6 +94,10 @@ class _$MoodEntryCopyWithImpl<$Res, $Val extends MoodEntry>
           ? _value.loggedAt
           : loggedAt // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      tags: null == tags
+          ? _value.tags
+          : tags // ignore: cast_nullable_to_non_nullable
+              as List<String>,
     ) as $Val);
   }
 }
@@ -105,7 +115,8 @@ abstract class _$$MoodEntryImplCopyWith<$Res>
       String mood,
       String? note,
       int intensity,
-      DateTime? loggedAt});
+      DateTime? loggedAt,
+      List<String> tags});
 }
 
 /// @nodoc
@@ -124,6 +135,7 @@ class __$$MoodEntryImplCopyWithImpl<$Res>
     Object? note = freezed,
     Object? intensity = null,
     Object? loggedAt = freezed,
+    Object? tags = null,
   }) {
     return _then(_$MoodEntryImpl(
       date: null == date
@@ -146,6 +158,10 @@ class __$$MoodEntryImplCopyWithImpl<$Res>
           ? _value.loggedAt
           : loggedAt // ignore: cast_nullable_to_non_nullable
               as DateTime?,
+      tags: null == tags
+          ? _value._tags
+          : tags // ignore: cast_nullable_to_non_nullable
+              as List<String>,
     ));
   }
 }
@@ -158,7 +174,9 @@ class _$MoodEntryImpl implements _MoodEntry {
       required this.mood,
       this.note,
       required this.intensity,
-      this.loggedAt});
+      this.loggedAt,
+      final List<String> tags = const <String>[]})
+      : _tags = tags;
 
   factory _$MoodEntryImpl.fromJson(Map<String, dynamic> json) =>
       _$$MoodEntryImplFromJson(json);
@@ -177,9 +195,23 @@ class _$MoodEntryImpl implements _MoodEntry {
   @override
   final DateTime? loggedAt;
 
+  /// Day tags in the order they were chosen. Empty for entries saved before
+  /// they existed. Every path that rewrites an entry must carry them over.
+  final List<String> _tags;
+
+  /// Day tags in the order they were chosen. Empty for entries saved before
+  /// they existed. Every path that rewrites an entry must carry them over.
+  @override
+  @JsonKey()
+  List<String> get tags {
+    if (_tags is EqualUnmodifiableListView) return _tags;
+    // ignore: implicit_dynamic_type
+    return EqualUnmodifiableListView(_tags);
+  }
+
   @override
   String toString() {
-    return 'MoodEntry(date: $date, mood: $mood, note: $note, intensity: $intensity, loggedAt: $loggedAt)';
+    return 'MoodEntry(date: $date, mood: $mood, note: $note, intensity: $intensity, loggedAt: $loggedAt, tags: $tags)';
   }
 
   @override
@@ -193,13 +225,14 @@ class _$MoodEntryImpl implements _MoodEntry {
             (identical(other.intensity, intensity) ||
                 other.intensity == intensity) &&
             (identical(other.loggedAt, loggedAt) ||
-                other.loggedAt == loggedAt));
+                other.loggedAt == loggedAt) &&
+            const DeepCollectionEquality().equals(other._tags, _tags));
   }
 
   @JsonKey(ignore: true)
   @override
-  int get hashCode =>
-      Object.hash(runtimeType, date, mood, note, intensity, loggedAt);
+  int get hashCode => Object.hash(runtimeType, date, mood, note, intensity,
+      loggedAt, const DeepCollectionEquality().hash(_tags));
 
   @JsonKey(ignore: true)
   @override
@@ -221,7 +254,8 @@ abstract class _MoodEntry implements MoodEntry {
       required final String mood,
       final String? note,
       required final int intensity,
-      final DateTime? loggedAt}) = _$MoodEntryImpl;
+      final DateTime? loggedAt,
+      final List<String> tags}) = _$MoodEntryImpl;
 
   factory _MoodEntry.fromJson(Map<String, dynamic> json) =
       _$MoodEntryImpl.fromJson;
@@ -239,6 +273,11 @@ abstract class _MoodEntry implements MoodEntry {
   /// When the entry was recorded (device-local time). Null for entries saved
   /// before it existed; the repository keeps it while the mood is unchanged.
   DateTime? get loggedAt;
+  @override
+
+  /// Day tags in the order they were chosen. Empty for entries saved before
+  /// they existed. Every path that rewrites an entry must carry them over.
+  List<String> get tags;
   @override
   @JsonKey(ignore: true)
   _$$MoodEntryImplCopyWith<_$MoodEntryImpl> get copyWith =>

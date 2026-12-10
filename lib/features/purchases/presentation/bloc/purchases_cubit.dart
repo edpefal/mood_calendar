@@ -20,7 +20,8 @@ enum PremiumSource {
   lockedMood('locked_mood'),
   settings('settings'),
   insights('insights'),
-  onboarding('onboarding');
+  onboarding('onboarding'),
+  tags('tags');
 
   const PremiumSource(this.analyticsValue);
   final String analyticsValue;

@@ -25,8 +25,15 @@ void main() {
     Object? mood = 'calm',
     Object? note,
     Object? loggedAt,
+    Object? tags,
   }) =>
-      {'date': date, 'mood': mood, 'note': note, 'loggedAt': loggedAt};
+      {
+        'date': date,
+        'mood': mood,
+        'note': note,
+        'loggedAt': loggedAt,
+        if (tags != null) 'tags': tags,
+      };
 
   Matcher failsWith(MoodHistoryImportError error) => throwsA(
         isA<MoodHistoryImportException>()
@@ -102,9 +109,45 @@ void main() {
     }
   });
 
+  group('tags', () {
+    test('reads them in order, cleaned and without repeats', () {
+      final result = reader.read(file([
+        row('2026-04-02', tags: ['  Work ', 'work', '', 'Sleep  well']),
+      ], formatVersion: 3));
+
+      expect(result.entries.single.tags, ['Work', 'Sleep well']);
+    });
+
+    test('cuts a name over 20 characters instead of dropping the tag', () {
+      final result = reader.read(file([
+        row('2026-04-02', tags: ['A very long tag name that goes on']),
+      ], formatVersion: 3));
+
+      expect(result.entries.single.tags.single.length, lessThanOrEqualTo(20));
+    });
+
+    test('a version 2 file has no tags', () {
+      final result = reader.read(file([row('2026-04-02')]));
+
+      expect(result.entries.single.tags, isEmpty);
+      expect(result.skipped, 0);
+    });
+
+    test('tags that are not a list of texts leave the entry untagged', () {
+      final result = reader.read(file([
+        row('2026-04-02', tags: 'Work'),
+        row('2026-04-03', tags: [1, null, 'Sleep']),
+      ], formatVersion: 3));
+
+      expect(result.entries[0].tags, isEmpty);
+      expect(result.entries[1].tags, ['Sleep']);
+      expect(result.skipped, 0);
+    });
+  });
+
   test('asks for an update when the format is newer', () {
     expect(
-      () => reader.read(file([], formatVersion: 3)),
+      () => reader.read(file([], formatVersion: 4)),
       failsWith(MoodHistoryImportError.newerVersion),
     );
   });

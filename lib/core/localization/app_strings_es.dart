@@ -609,6 +609,54 @@ class AppStringsEs extends AppStrings {
   @override
   String get noteLockedLabel => 'Nota bloqueada';
   @override
+  String get tagsPill => 'Etiquetas';
+  @override
+  String tagsPillWithCount(int count) => 'Etiquetas · $count';
+  @override
+  String get tagsSheetTitle => 'Etiquetas del día';
+  @override
+  String get tagsNewHint => 'Nueva etiqueta';
+  @override
+  String get tagsSuggestions => 'Sugerencias';
+  @override
+  String get tagsDone => 'Listo';
+  @override
+  String get tagsEdit => 'Editar';
+  @override
+  String get tagsRename => 'Renombrar';
+  @override
+  String get tagsDelete => 'Borrar';
+  @override
+  String get tagsRenameTitle => 'Renombrar etiqueta';
+  @override
+  String get tagsMergeAction => 'Fusionar';
+  @override
+  String tagsDays(int count) => count == 1 ? '1 día' : '$count días';
+  @override
+  String tagsDeleteConfirm(String name, int days) =>
+      '¿Quitar «$name» de ${tagsDays(days)}? Tus entradas se quedan.';
+  @override
+  String tagsMergeConfirm(String name) => '«$name» ya existe. ¿Fusionarlas?';
+  @override
+  String get tagsLockedLabel => 'Etiquetas bloqueadas';
+  @override
+  String get tagsPremiumCapsule => 'Más etiquetas con Premium';
+  @override
+  String get tagsReasonUnlock => 'Desbloquea para ver tus etiquetas';
+  @override
+  List<String> get tagSuggestions => const [
+        'Ejercicio',
+        'Trabajo',
+        'Sueño',
+        'Amigos',
+        'Familia',
+        'Pareja',
+        'Café',
+        'Aire libre',
+        'Estudio',
+        'Descanso'
+      ];
+  @override
   String get noteLockedUnlockAction => 'Desbloquear';
   @override
   String get noteLockedSemantics =>

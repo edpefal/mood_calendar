@@ -15,6 +15,9 @@ _$MoodEntryImpl _$$MoodEntryImplFromJson(Map<String, dynamic> json) =>
       loggedAt: json['loggedAt'] == null
           ? null
           : DateTime.parse(json['loggedAt'] as String),
+      tags:
+          (json['tags'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+              const <String>[],
     );
 
 Map<String, dynamic> _$$MoodEntryImplToJson(_$MoodEntryImpl instance) =>
@@ -24,4 +27,5 @@ Map<String, dynamic> _$$MoodEntryImplToJson(_$MoodEntryImpl instance) =>
       'note': instance.note,
       'intensity': instance.intensity,
       'loggedAt': instance.loggedAt?.toIso8601String(),
+      'tags': instance.tags,
     };

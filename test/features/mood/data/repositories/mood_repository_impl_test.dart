@@ -192,6 +192,81 @@ void main() {
     expect(moodBox.keys.single, '2026-04-09');
   });
 
+  group('tags', () {
+    const calm = 'assets/icon/calm.svg';
+    const sad = 'assets/icon/sad.svg';
+    final day = DateTime(2026, 12, 2);
+
+    MoodEntry entryWith(String mood, List<String> tags, {String? note}) =>
+        MoodEntry(
+          date: day,
+          mood: mood,
+          note: note,
+          intensity: 2,
+          tags: tags,
+        );
+
+    test('round-trips the tags in the order they were chosen', () async {
+      await repository.saveMood(entryWith(calm, ['Work', 'Sleep']));
+
+      expect((await repository.getMoods()).single.tags, ['Work', 'Sleep']);
+    });
+
+    test('an entry without tags is stored with a null field', () async {
+      await repository.saveMood(entryWith(calm, const []));
+
+      expect(moodBox.get(MoodStorageKeys.forDate(day))!.tags, isNull);
+      expect((await repository.getMoods()).single.tags, isEmpty);
+    });
+
+    test('an entry saved before tags existed reads as untagged', () async {
+      await moodBox.put(
+        MoodStorageKeys.forDate(day),
+        MoodModel(date: day, mood: calm, intensity: 2),
+      );
+
+      expect((await repository.getMoods()).single.tags, isEmpty);
+    });
+
+    test('changing the mood keeps the tags the entry carries', () async {
+      await repository.saveMood(entryWith(calm, ['Work']));
+      await repository.saveMood(entryWith(sad, ['Work']));
+
+      final saved = (await repository.getMoods()).single;
+      expect(saved.mood, sad);
+      expect(saved.tags, ['Work']);
+    });
+
+    test('saveMoods stores the tags of every entry', () async {
+      await repository.saveMoods([
+        entryWith(calm, ['Work']),
+        MoodEntry(
+          date: DateTime(2026, 12, 3),
+          mood: sad,
+          intensity: 4,
+          tags: ['Friends', 'Coffee'],
+        ),
+      ]);
+
+      final byDay = {
+        for (final e in await repository.getMoods()) e.date.day: e.tags,
+      };
+      expect(byDay, {
+        2: ['Work'],
+        3: ['Friends', 'Coffee'],
+      });
+    });
+
+    test('the storage migration keeps the tags', () async {
+      await moodBox.put(
+        'legacy-key',
+        MoodModel(date: day, mood: calm, intensity: 2, tags: ['Work']),
+      );
+
+      expect((await repository.getMoods()).single.tags, ['Work']);
+    });
+  });
+
   group('loggedAt', () {
     const calm = 'assets/icon/calm.svg';
     const sad = 'assets/icon/sad.svg';

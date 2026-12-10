@@ -41,6 +41,7 @@ class MoodCubit extends Cubit<MoodState> {
           'intensity': entry.intensity,
           'mood': _moodId(entry.mood),
           'has_note': (entry.note?.trim().isNotEmpty ?? false).toString(),
+          'has_tags': entry.tags.isNotEmpty.toString(),
         },
       );
       emit(const MoodState.saved());

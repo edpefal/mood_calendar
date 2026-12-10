@@ -16,6 +16,7 @@ Future<void> showPremiumSheet(
   BuildContext context, {
   PremiumSource source = PremiumSource.lockedMood,
   MoodDefinition? mood,
+  String? contextLabel,
   PremiumUrlOpener openUrl = openInExternalBrowser,
 }) {
   final cubit = context.read<PurchasesCubit>();
@@ -56,6 +57,7 @@ Future<void> showPremiumSheet(
                 Flexible(
                   child: PremiumPlansView(
                     mood: mood,
+                    contextLabel: contextLabel,
                     closeOnSuccess: true,
                     openUrl: openUrl,
                   ),

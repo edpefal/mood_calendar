@@ -9,6 +9,7 @@ void main() {
     String mood = 'calm',
     String? note,
     DateTime? loggedAt,
+    List<String> tags = const [],
   }) =>
       MoodEntry(
         date: DateTime(2026, 4, day),
@@ -16,6 +17,7 @@ void main() {
         note: note,
         intensity: 2,
         loggedAt: loggedAt,
+        tags: tags,
       );
 
   MoodHistoryImportPlan plan(
@@ -27,6 +29,115 @@ void main() {
         MoodHistoryFile(entries: file, skipped: skipped),
         local,
       );
+
+  group('tags', () {
+    test('a new day keeps its tags, even over the free limits', () {
+      final incoming = entry(1, tags: ['a', 'b', 'c', 'd', 'e']);
+
+      final result = plan([incoming], const []);
+
+      expect(result.additions.single.tags, ['a', 'b', 'c', 'd', 'e']);
+    });
+
+    test('the device form of a name wins over the file form', () {
+      final result = plan(
+        [
+          entry(1, tags: ['gym', 'Café'])
+        ],
+        [
+          entry(2, tags: ['Gym', 'Sleep'])
+        ],
+      );
+
+      expect(result.additions.single.tags, ['Gym', 'Café']);
+    });
+
+    test('the first form in the file wins when the device has none', () {
+      final result = plan(
+        [
+          entry(1, tags: ['Gym']),
+          entry(3, tags: ['gym'])
+        ],
+        const [],
+      );
+
+      expect(result.additions.map((e) => e.tags), [
+        ['Gym'],
+        ['Gym'],
+      ]);
+    });
+
+    test('completes the tags of a day that has none, same mood', () {
+      final local = entry(1, note: 'mine');
+
+      final result = plan([
+        entry(1, tags: ['Work'])
+      ], [
+        local
+      ]);
+
+      expect(result.tagCompletions, [
+        local.copyWith(tags: ['Work'])
+      ]);
+      expect(result.noteCompletions, isEmpty);
+      expect(result.writes, hasLength(1));
+    });
+
+    test('never replaces the tags the device already has', () {
+      final result = plan(
+        [
+          entry(1, tags: ['Work'])
+        ],
+        [
+          entry(1, tags: ['Sleep'])
+        ],
+      );
+
+      expect(result.writes, isEmpty);
+      expect(result.kept, 1);
+    });
+
+    test('another mood on the device keeps the day untouched', () {
+      final result = plan(
+        [
+          entry(1, mood: 'sad', tags: ['Work'])
+        ],
+        [entry(1, mood: 'happy')],
+      );
+
+      expect(result.writes, isEmpty);
+      expect(result.kept, 1);
+    });
+
+    test('a day that needs its note and its tags is written once', () {
+      final local = entry(1);
+
+      final result = plan(
+        [
+          entry(1, note: 'from file', tags: ['Work'])
+        ],
+        [local],
+      );
+
+      expect(result.writes, hasLength(1));
+      expect(
+        result.noteCompletions.single,
+        local.copyWith(note: 'from file', tags: ['Work']),
+      );
+      expect(result.tagCompletions, isEmpty);
+    });
+
+    test('importing twice finds nothing new', () {
+      final file = [
+        entry(1, note: 'n', tags: ['Work'])
+      ];
+      final first = plan(file, const []);
+
+      final second = plan(file, first.additions);
+
+      expect(second.hasChanges, isFalse);
+    });
+  });
 
   test('adds the entries of days the device does not have', () {
     final incoming = entry(1, note: 'n', loggedAt: DateTime(2026, 4, 1, 8));

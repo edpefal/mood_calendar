@@ -328,11 +328,12 @@ void main() {
       expect(telemetry.tracked.single.properties, isEmpty);
     });
 
-    test('the sheet sources are locked_mood, settings, insights and onboarding',
-        () {
+    test(
+        'the sheet sources are locked_mood, settings, insights, onboarding '
+        'and tags', () {
       expect(
         PremiumSource.values.map((source) => source.analyticsValue),
-        ['locked_mood', 'settings', 'insights', 'onboarding'],
+        ['locked_mood', 'settings', 'insights', 'onboarding', 'tags'],
       );
     });
 

@@ -34,6 +34,7 @@ void main() {
     String? note,
     int intensity = 2,
     DateTime? loggedAt,
+    List<String> tags = const [],
   }) =>
       MoodEntry(
         date: DateTime(2026, 4, day),
@@ -41,6 +42,7 @@ void main() {
         note: note,
         intensity: intensity,
         loggedAt: loggedAt,
+        tags: tags,
       );
 
   List<int> history(List<(String, String, String?)> rows) =>
@@ -150,9 +152,20 @@ void main() {
 
   test('an exported history imports into an empty app unchanged', () async {
     final original = [
-      entry(1, note: 'Quiet day', loggedAt: DateTime(2026, 4, 1, 23, 50)),
+      entry(
+        1,
+        note: 'Quiet day',
+        loggedAt: DateTime(2026, 4, 1, 23, 50),
+        tags: ['Work', 'Café'],
+      ),
       entry(2, mood: 'happy', intensity: 1),
-      entry(3, mood: 'laughing', intensity: 13, note: 'línea 1\nlínea 2 🎉'),
+      entry(
+        3,
+        mood: 'laughing',
+        intensity: 13,
+        note: 'línea 1\nlínea 2 🎉',
+        tags: ['Sleep'],
+      ),
     ];
     final tempDir = await Directory.systemTemp.createTemp('mood_roundtrip_');
     addTearDown(() => tempDir.delete(recursive: true));
