@@ -72,6 +72,8 @@
 - [x] 11.1 `flutter analyze` y `flutter test` en verde; revertir `analysis_options.yaml` y `pubspec.lock` si el Flutter local 3.47 los reescribe
 - [ ] 11.2 Probar en el simulador de iOS (390 pt, iPad, texto grande, modo oscuro): píldoras, hoja, chips, topes y modo Editar
 - [ ] 11.3 Probar en un iPhone y un Apple Watch reales que elegir un mood desde el reloj conserva las etiquetas; probar el bloqueo con Face ID y en un Android real
+- [ ] 11.3b Probar en un Android real (Moto g30 por USB, build de depuración): el teclado no tapa el campo de la hoja, píldora y chips con texto grande, bloqueo con huella o código al abrir la hoja, actualizar sobre una caja de Hive anterior conserva las entradas, y exportar, compartir e importar el archivo v3
+  - Probado el 2026-12-10 en el Moto g30 (build de depuración, instalación limpia): hoja, teclado sin tapar el campo, Atrás conserva el borrador, chips en Saved, texto grande 1.6× con píldora y Guardar alcanzables, exportación v3 con `tags` y selector de compartir. Pendiente: bloqueo con huella (requiere Premium), actualizar sobre una caja anterior (con la build de la pista interna) e importar de vuelta el archivo.
 - [x] 11.4 Actualizar `CLAUDE.md` (sección de Log, bloqueo de notas, exportar e importar, analíticas, conteo de pruebas) y `backlog.md` (quitar la línea de etiquetas, anotar el filtro por etiqueta y `add-tag-insights`)
 - [ ] 11.5 Subir la versión en un PR aparte, construir con los scripts de `scripts/` y subir a TestFlight y a la pista interna antes de publicar
 - [ ] 11.6 Con la versión publicada, archivar el change con `/opsx:archive`
