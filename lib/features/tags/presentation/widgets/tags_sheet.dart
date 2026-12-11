@@ -522,7 +522,6 @@ class _SheetChip extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
           child: Container(
-            alignment: Alignment.center,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
               color: background,
@@ -531,24 +530,28 @@ class _SheetChip extends StatelessWidget {
                   ? Border.all(color: palette.ink.withValues(alpha: 0.12))
                   : null,
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w500,
-                      color: foreground,
+            // widthFactor keeps the chip as wide as its text inside a Wrap.
+            child: Center(
+              widthFactor: 1,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: foreground,
+                      ),
                     ),
                   ),
-                ),
-                if (editing) ...[
-                  const SizedBox(width: 6),
-                  Icon(Icons.edit_outlined, size: 14, color: foreground),
+                  if (editing) ...[
+                    const SizedBox(width: 6),
+                    Icon(Icons.edit_outlined, size: 14, color: foreground),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
