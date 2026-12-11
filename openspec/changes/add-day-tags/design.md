@@ -64,7 +64,7 @@ Las etiquetas salen del análisis de competidores `aso/competitors/2026-11-29.md
 - **Un camino de guardado que arma `MoodEntry` sin `tags` las borra en silencio** → un test que recorre todos los caminos (Log, reloj, cambio de mood, importación, onboarding) y falla si alguno pierde las etiquetas, y el uso de `copyWith` en vez de constructores nuevos.
 - **Texto como clave: renombrar toca muchas entradas** → un solo lote con volver a planificar; la fusión se avisa antes de confirmar.
 - **Las etiquetas revelan contenido sensible** (p. ej. "terapia" que escribe el propio usuario) → D8, un solo camino para mostrarlas y un test.
-- **La píldora "Étiquettes · 2" puede no caber junto a la de la nota** → comprobar en 390 pt y con texto grande; si no cabe, solo el ícono con la cuenta.
+- **La píldora "Étiquettes · 2" no cabe junto a la de la nota sin recortar el texto** → va debajo de la de nota; la cuadrícula, que se desplaza, cede esa altura.
 - **Un vocabulario libre se llena de variantes** → los topes y la normalización de D4/D5; los sinónimos no se unifican.
 - **Los topes frenan una función nueva** → no quitan nada existente; el tope total solo frena crear nombres nuevos.
 - **El bloque 1 sale sin el cruce**, que es el motivo más fuerte para pagar → los topes dan una razón más débil; mitigarlo con pocas semanas entre ambas versiones.

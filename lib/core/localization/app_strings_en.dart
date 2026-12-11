@@ -604,6 +604,54 @@ class AppStringsEn extends AppStrings {
   @override
   String get noteLockedLabel => 'Note locked';
   @override
+  String get tagsPill => 'Tags';
+  @override
+  String tagsPillWithCount(int count) => 'Tags · $count';
+  @override
+  String get tagsSheetTitle => 'Tags for this day';
+  @override
+  String get tagsNewHint => 'New tag';
+  @override
+  String get tagsSuggestions => 'Suggestions';
+  @override
+  String get tagsDone => 'Done';
+  @override
+  String get tagsEdit => 'Edit';
+  @override
+  String get tagsRename => 'Rename';
+  @override
+  String get tagsDelete => 'Delete';
+  @override
+  String get tagsRenameTitle => 'Rename tag';
+  @override
+  String get tagsMergeAction => 'Merge';
+  @override
+  String tagsDays(int count) => count == 1 ? '1 day' : '$count days';
+  @override
+  String tagsDeleteConfirm(String name, int days) =>
+      'Remove "$name" from ${tagsDays(days)}? Your entries stay.';
+  @override
+  String tagsMergeConfirm(String name) => '"$name" already exists. Merge them?';
+  @override
+  String get tagsLockedLabel => 'Tags locked';
+  @override
+  String get tagsPremiumCapsule => 'More tags with Premium';
+  @override
+  String get tagsReasonUnlock => 'Unlock to see your tags';
+  @override
+  List<String> get tagSuggestions => const [
+        'Exercise',
+        'Work',
+        'Sleep',
+        'Friends',
+        'Family',
+        'Partner',
+        'Coffee',
+        'Outdoors',
+        'Study',
+        'Rest'
+      ];
+  @override
   String get noteLockedUnlockAction => 'Unlock';
   @override
   String get noteLockedSemantics => 'Note locked. Double tap to unlock';

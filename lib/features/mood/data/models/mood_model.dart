@@ -20,11 +20,16 @@ class MoodModel extends HiveObject {
   @HiveField(4)
   final DateTime? loggedAt;
 
+  /// Null for entries saved before the field existed or without tags.
+  @HiveField(5)
+  final List<String>? tags;
+
   MoodModel({
     required this.date,
     required this.mood,
     this.note,
     required this.intensity,
     this.loggedAt,
+    this.tags,
   });
 }

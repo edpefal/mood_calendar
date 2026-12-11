@@ -616,6 +616,54 @@ class AppStringsIt extends AppStrings {
   @override
   String get noteLockedLabel => 'Nota bloccata';
   @override
+  String get tagsPill => 'Tag';
+  @override
+  String tagsPillWithCount(int count) => 'Tag · $count';
+  @override
+  String get tagsSheetTitle => 'Tag del giorno';
+  @override
+  String get tagsNewHint => 'Nuovo tag';
+  @override
+  String get tagsSuggestions => 'Suggerimenti';
+  @override
+  String get tagsDone => 'Fatto';
+  @override
+  String get tagsEdit => 'Modifica';
+  @override
+  String get tagsRename => 'Rinomina';
+  @override
+  String get tagsDelete => 'Elimina';
+  @override
+  String get tagsRenameTitle => 'Rinomina tag';
+  @override
+  String get tagsMergeAction => 'Unisci';
+  @override
+  String tagsDays(int count) => count == 1 ? '1 giorno' : '$count giorni';
+  @override
+  String tagsDeleteConfirm(String name, int days) =>
+      'Rimuovere «$name» da ${tagsDays(days)}? Le tue voci restano.';
+  @override
+  String tagsMergeConfirm(String name) => '«$name» esiste già. Unirli?';
+  @override
+  String get tagsLockedLabel => 'Tag bloccati';
+  @override
+  String get tagsPremiumCapsule => 'Più tag con Premium';
+  @override
+  String get tagsReasonUnlock => 'Sblocca per vedere i tag';
+  @override
+  List<String> get tagSuggestions => const [
+        'Sport',
+        'Lavoro',
+        'Sonno',
+        'Amici',
+        'Famiglia',
+        'Partner',
+        'Caffè',
+        'All\'aperto',
+        'Studio',
+        'Riposo'
+      ];
+  @override
   String get noteLockedUnlockAction => 'Sblocca';
   @override
   String get noteLockedSemantics =>

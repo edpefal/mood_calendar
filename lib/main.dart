@@ -29,6 +29,7 @@ import 'core/telemetry/crashlytics_app_telemetry.dart';
 import 'core/telemetry/logger_app_telemetry.dart';
 import 'core/theme/app_theme.dart';
 import 'core/theme/theme_cubit.dart';
+import 'features/tags/domain/usecases/tag_maintenance_usecase.dart';
 import 'features/mood/data/models/mood_model.dart';
 import 'features/note_lock/data/local_auth_note_lock_authenticator.dart';
 import 'features/note_lock/presentation/bloc/note_lock_cubit.dart';
@@ -176,6 +177,7 @@ void main() async {
       telemetry: telemetry,
     ),
   );
+  final tagMaintenance = TagMaintenanceUseCase(repository);
   final importMoodHistory = ImportMoodHistoryUseCase(
     reader: JsonMoodHistoryReader(),
     repository: repository,
@@ -259,6 +261,9 @@ void main() async {
         ),
         RepositoryProvider<ImportMoodHistoryUseCase>.value(
           value: importMoodHistory,
+        ),
+        RepositoryProvider<TagMaintenanceUseCase>.value(
+          value: tagMaintenance,
         ),
       ],
       child: MultiBlocProvider(

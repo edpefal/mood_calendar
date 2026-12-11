@@ -14,6 +14,10 @@ class MoodEntry with _$MoodEntry {
     /// When the entry was recorded (device-local time). Null for entries saved
     /// before it existed; the repository keeps it while the mood is unchanged.
     DateTime? loggedAt,
+
+    /// Day tags in the order they were chosen. Empty for entries saved before
+    /// they existed. Every path that rewrites an entry must carry them over.
+    @Default(<String>[]) List<String> tags,
   }) = _MoodEntry;
 
   factory MoodEntry.fromJson(Map<String, dynamic> json) =>

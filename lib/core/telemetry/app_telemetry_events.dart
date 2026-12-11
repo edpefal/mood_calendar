@@ -42,6 +42,7 @@ class AppTelemetryEvents {
   /// Únicos parámetros que se reenvían a Analytics.
   static const analyticsParameterAllowlist = {
     'has_note',
+    'has_tags',
     'source',
     'plan',
     'step'

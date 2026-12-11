@@ -959,7 +959,7 @@ void main() {
 
     String history(
       List<(String, String, String?)> rows, {
-      int version = 2,
+      int version = 3,
     }) =>
         jsonEncode({
           'formatVersion': version,
@@ -1124,7 +1124,7 @@ void main() {
     });
 
     testWidgets('asks to update for a newer format', (tester) async {
-      picks(history([], version: 3));
+      picks(history([], version: 4));
       await pumpScreen(tester);
 
       await tapImport(tester);

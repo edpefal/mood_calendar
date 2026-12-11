@@ -36,6 +36,7 @@ class MoodHistoryImportPlan {
   const MoodHistoryImportPlan({
     required this.additions,
     required this.noteCompletions,
+    this.tagCompletions = const [],
     required this.kept,
     required this.skipped,
   });
@@ -46,13 +47,21 @@ class MoodHistoryImportPlan {
   /// Device entries, with the note of the file added.
   final List<MoodEntry> noteCompletions;
 
+  /// Device entries, with the tags of the file added. A day that needed both
+  /// its note and its tags completed appears only in [noteCompletions].
+  final List<MoodEntry> tagCompletions;
+
   /// Days of the file that stay as they are on the device.
   final int kept;
 
   /// Entries of the file that cannot be imported.
   final int skipped;
 
-  List<MoodEntry> get writes => [...additions, ...noteCompletions];
+  List<MoodEntry> get writes =>
+      [...additions, ...noteCompletions, ...tagCompletions];
 
-  bool get hasChanges => additions.isNotEmpty || noteCompletions.isNotEmpty;
+  bool get hasChanges =>
+      additions.isNotEmpty ||
+      noteCompletions.isNotEmpty ||
+      tagCompletions.isNotEmpty;
 }

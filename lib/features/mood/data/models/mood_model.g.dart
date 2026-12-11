@@ -22,13 +22,14 @@ class MoodModelAdapter extends TypeAdapter<MoodModel> {
       note: fields[2] as String?,
       intensity: fields[3] as int,
       loggedAt: fields[4] as DateTime?,
+      tags: (fields[5] as List?)?.cast<String>(),
     );
   }
 
   @override
   void write(BinaryWriter writer, MoodModel obj) {
     writer
-      ..writeByte(5)
+      ..writeByte(6)
       ..writeByte(0)
       ..write(obj.date)
       ..writeByte(1)
@@ -38,7 +39,9 @@ class MoodModelAdapter extends TypeAdapter<MoodModel> {
       ..writeByte(3)
       ..write(obj.intensity)
       ..writeByte(4)
-      ..write(obj.loggedAt);
+      ..write(obj.loggedAt)
+      ..writeByte(5)
+      ..write(obj.tags);
   }
 
   @override

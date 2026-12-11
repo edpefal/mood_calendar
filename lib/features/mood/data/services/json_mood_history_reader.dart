@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../../domain/entities/mood_definition.dart';
 import '../../domain/entities/mood_entry.dart';
 import '../../domain/entities/mood_history_import.dart';
+import '../../../tags/domain/services/tag_normalizer.dart';
 import '../../domain/services/mood_history_reader.dart';
 import 'json_mood_history_exporter.dart';
 
@@ -81,7 +82,23 @@ class JsonMoodHistoryReader implements MoodHistoryReader {
       note: note == null || note.trim().isEmpty ? null : note,
       intensity: mood.intensity,
       loggedAt: _loggedAt(row['loggedAt']),
+      tags: _tags(row['tags']),
     );
+  }
+
+  /// The tags of a row, cleaned with the rules of the tag names. Anything that
+  /// is not a list of texts (files before version 3 have none) leaves the
+  /// entry untagged instead of rejecting it.
+  List<String> _tags(Object? raw) {
+    if (raw is! List) return const [];
+    final seen = <String>{};
+    final tags = <String>[];
+    for (final item in raw) {
+      if (item is! String) continue;
+      final name = TagNormalizer.clean(item);
+      if (name != null && seen.add(TagNormalizer.key(name))) tags.add(name);
+    }
+    return tags;
   }
 
   DateTime? _date(Object? raw) {

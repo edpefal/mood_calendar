@@ -24,6 +24,7 @@ class PremiumPlansView extends StatefulWidget {
   const PremiumPlansView({
     super.key,
     this.mood,
+    this.contextLabel,
     this.bottomPadding = 24,
     this.closeOnSuccess = false,
     this.openUrl = openInExternalBrowser,
@@ -33,6 +34,10 @@ class PremiumPlansView extends StatefulWidget {
   /// The locked mood that opened the sheet, shown as context. `null` when the
   /// sheet comes from Settings.
   final MoodDefinition? mood;
+
+  /// Text shown as context when the sheet opens from a limit that is not a
+  /// mood (the tag limit).
+  final String? contextLabel;
   final double bottomPadding;
 
   /// Closes the sheet when a purchase finishes well.
@@ -99,6 +104,9 @@ class _PremiumPlansViewState extends State<PremiumPlansView> {
             if (widget.mood != null) ...[
               const SizedBox(height: 12),
               _MoodCapsule(mood: widget.mood!),
+            ] else if (widget.contextLabel != null) ...[
+              const SizedBox(height: 12),
+              _LabelCapsule(label: widget.contextLabel!),
             ],
             const SizedBox(height: 16),
             _Benefit(
@@ -283,6 +291,37 @@ String _unitLabel(AppStrings strings, SubscriptionPlanType type) {
       return strings.monthUnit;
     case SubscriptionPlanType.annual:
       return strings.yearUnit;
+  }
+}
+
+class _LabelCapsule extends StatelessWidget {
+  const _LabelCapsule({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = BrandPalette.of(context);
+    final tint = palette.tint(MoodTone.neutral);
+
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(
+          color: tint.fill,
+          borderRadius: BorderRadius.circular(999),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: palette.text,
+          ),
+        ),
+      ),
+    );
   }
 }
 

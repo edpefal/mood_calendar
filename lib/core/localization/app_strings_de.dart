@@ -612,6 +612,55 @@ class AppStringsDe extends AppStrings {
   @override
   String get noteLockedLabel => 'Notiz gesperrt';
   @override
+  String get tagsPill => 'Tags';
+  @override
+  String tagsPillWithCount(int count) => 'Tags · $count';
+  @override
+  String get tagsSheetTitle => 'Tags für diesen Tag';
+  @override
+  String get tagsNewHint => 'Neuer Tag';
+  @override
+  String get tagsSuggestions => 'Vorschläge';
+  @override
+  String get tagsDone => 'Fertig';
+  @override
+  String get tagsEdit => 'Bearbeiten';
+  @override
+  String get tagsRename => 'Umbenennen';
+  @override
+  String get tagsDelete => 'Löschen';
+  @override
+  String get tagsRenameTitle => 'Tag umbenennen';
+  @override
+  String get tagsMergeAction => 'Zusammenführen';
+  @override
+  String tagsDays(int count) => count == 1 ? '1 Tag' : '$count Tagen';
+  @override
+  String tagsDeleteConfirm(String name, int days) =>
+      '„$name“ aus ${tagsDays(days)} entfernen? Deine Einträge bleiben erhalten.';
+  @override
+  String tagsMergeConfirm(String name) =>
+      '„$name“ gibt es schon. Zusammenführen?';
+  @override
+  String get tagsLockedLabel => 'Tags gesperrt';
+  @override
+  String get tagsPremiumCapsule => 'Mehr Tags mit Premium';
+  @override
+  String get tagsReasonUnlock => 'Entsperre, um deine Tags zu sehen';
+  @override
+  List<String> get tagSuggestions => const [
+        'Sport',
+        'Arbeit',
+        'Schlaf',
+        'Freunde',
+        'Familie',
+        'Partner',
+        'Kaffee',
+        'Draußen',
+        'Lernen',
+        'Erholung'
+      ];
+  @override
   String get noteLockedUnlockAction => 'Entsperren';
   @override
   String get noteLockedSemantics =>

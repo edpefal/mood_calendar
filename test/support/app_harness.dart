@@ -10,6 +10,7 @@ import 'package:mood_calendar/core/telemetry/analytics_reporter.dart';
 import 'package:mood_calendar/core/telemetry/app_telemetry.dart';
 import 'package:mood_calendar/core/theme/app_theme.dart';
 import 'package:mood_calendar/core/theme/theme_cubit.dart';
+import 'package:mood_calendar/features/tags/domain/usecases/tag_maintenance_usecase.dart';
 import 'package:mood_calendar/features/mood/data/services/json_mood_history_reader.dart';
 import 'package:mood_calendar/features/mood/data/services/rating_prompt_service.dart';
 import 'package:mood_calendar/features/mood/domain/usecases/import_mood_history_usecase.dart';
@@ -139,6 +140,9 @@ Widget buildTestProviders({
           appSettingsRepository: settings,
           telemetry: const _SilentTelemetry(),
         ),
+      ),
+      RepositoryProvider<TagMaintenanceUseCase>.value(
+        value: TagMaintenanceUseCase(repository),
       ),
       RepositoryProvider<ImportMoodHistoryUseCase>.value(
         value: ImportMoodHistoryUseCase(

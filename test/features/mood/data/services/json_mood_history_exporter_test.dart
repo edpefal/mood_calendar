@@ -65,24 +65,32 @@ void main() {
 
     expect(result.fileName, 'mood-history-20260403-101112.json');
     expect(result.entryCount, 2);
-    expect(payload['formatVersion'], 2);
+    expect(payload['formatVersion'], 3);
     expect(payload['entryCount'], 2);
     expect(
       payload['generatedAt'],
       DateTime(2026, 4, 3, 10, 11, 12).toUtc().toIso8601String(),
     );
     expect(entries, [
-      {'date': '2026-04-01', 'mood': 'happy', 'note': null, 'loggedAt': null},
+      {
+        'date': '2026-04-01',
+        'mood': 'happy',
+        'note': null,
+        'loggedAt': null,
+        'tags': <String>[],
+      },
       {
         'date': '2026-04-02',
         'mood': 'calm',
         'note': 'Quiet day',
         'loggedAt': null,
+        'tags': <String>[],
       },
     ]);
   });
 
-  test('entries carry only date, stable mood id, note and log time', () async {
+  test('entries carry only date, stable mood id, note, log time and tags',
+      () async {
     final result = await buildExporter([
       MoodEntry(
         date: DateTime(2026, 4, 2),
@@ -95,10 +103,24 @@ void main() {
 
     expect(
       entry.keys,
-      unorderedEquals(['date', 'mood', 'note', 'loggedAt']),
+      unorderedEquals(['date', 'mood', 'note', 'loggedAt', 'tags']),
     );
     expect(raw, isNot(contains('intensity')));
     expect(raw, isNot(contains('assets/')));
+  });
+
+  test('writes the tags of an entry in the order they were chosen', () async {
+    final result = await buildExporter([
+      MoodEntry(
+        date: DateTime(2026, 4, 1),
+        mood: 'assets/icon/calm.svg',
+        intensity: 2,
+        tags: const ['Work', 'Coffee'],
+      ),
+    ]).exportHistory();
+
+    final entry = (await readPayload(result))['entries'][0] as Map;
+    expect(entry['tags'], ['Work', 'Coffee']);
   });
 
   test('writes the time an entry was logged as local time', () async {

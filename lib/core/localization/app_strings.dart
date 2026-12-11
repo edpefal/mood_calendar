@@ -305,6 +305,25 @@ abstract class AppStrings {
   String get noteLockNeedsPasscodeMessage;
   String get noteLockProBadge;
   String get noteLockedLabel;
+  // Day tags
+  String get tagsPill;
+  String tagsPillWithCount(int count);
+  String get tagsSheetTitle;
+  String get tagsNewHint;
+  String get tagsSuggestions;
+  String get tagsDone;
+  String get tagsEdit;
+  String get tagsRename;
+  String get tagsDelete;
+  String get tagsRenameTitle;
+  String get tagsMergeAction;
+  String tagsDays(int count);
+  String tagsDeleteConfirm(String name, int days);
+  String tagsMergeConfirm(String name);
+  String get tagsLockedLabel;
+  String get tagsPremiumCapsule;
+  String get tagsReasonUnlock;
+  List<String> get tagSuggestions;
   String get noteLockedUnlockAction;
   String get noteLockedSemantics;
   String get noteLockReasonUnlock;

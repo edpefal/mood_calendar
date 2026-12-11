@@ -65,6 +65,19 @@ void main() {
     expect(reporter.events.single.parameters, {'has_note': 'true'});
   });
 
+  test('mood_saved carries has_tags but never the tag names', () {
+    telemetry.trackEvent(
+      AppTelemetryEvents.moodSaved,
+      properties: {
+        'has_tags': 'true',
+        'tags': ['Therapy', 'Work'],
+        'tag_count': 2,
+      },
+    );
+
+    expect(reporter.events.single.parameters, {'has_tags': 'true'});
+  });
+
   test('any parameter outside the allowlist is dropped', () {
     telemetry.trackEvent(
       AppTelemetryEvents.openedFromReminder,
@@ -193,7 +206,7 @@ void main() {
 
   test('Crashlytics and Analytics share the same blocked keys', () {
     expect(CrashlyticsAppTelemetry.blockedContextKeys, blockedContextKeys);
-    expect(blockedContextKeys, {'date', 'mood', 'intensity', 'note'});
+    expect(blockedContextKeys, {'date', 'mood', 'intensity', 'note', 'tags'});
   });
 
   test('analytics parameters never include a blocked key', () {

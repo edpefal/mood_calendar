@@ -136,8 +136,7 @@ Backlog activo del proyecto, actualizado contra el estado actual del repo (2026-
 - Explorar tendencias e insights.
   Comparativas entre meses, patrones recurrentes y resúmenes semanales pueden aumentar el valor percibido sin cambiar el flujo principal.
 
-- Añadir etiquetas o categorías a las notas.
-  Tags como trabajo, sueño o ejercicio mejorarían análisis e historial.
+- Etiquetas por día: bloque 1 en implementación (change `add-day-tags`, rama `feat/day-tags`). Después, `add-tag-insights` (el cruce etiqueta × ánimo, Premium) y, aparte, un filtro o búsqueda por etiqueta que respete el bloqueo de notas. Salió de `aso/competitors/2026-11-29.md`.
 
 - Evaluar nuevas taxonomías de moods.
   Vale la pena decidir si el selector crecerá con más moods, agrupaciones o categorías según el uso real.
