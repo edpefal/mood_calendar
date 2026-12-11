@@ -481,49 +481,64 @@ class _LogScreenState extends State<LogScreen> {
             ),
           ),
         ),
+        if (_pillsScroll) ...[
+          const SizedBox(height: 12),
+          ..._buildPills(strings),
+        ],
       ],
     );
   }
 
-  /// The note pill and Save, pinned above the tab bar.
+  /// With very large text the two pills would take most of the screen, so
+  /// they move into the scrolling content and only Save stays pinned.
+  bool get _pillsScroll => MediaQuery.textScalerOf(context).scale(10) >= 13;
+
+  /// The note pill and the tags pill.
+  List<Widget> _buildPills(AppStrings strings) {
+    return [
+      BlocBuilder<NoteLockCubit, NoteLockState>(
+        builder: (context, lock) => AnimatedBuilder(
+          animation: _noteController,
+          builder: (context, _) {
+            final note = _noteController.text.trim();
+            final concealed = _noteIsConcealed(lock);
+            return _NotePill(
+              text: concealed
+                  ? strings.noteLockedLabel
+                  : note.isEmpty
+                      ? _notePrompt(strings)
+                      : note.split('\n').first,
+              hasNote: note.isNotEmpty,
+              concealed: concealed,
+              onTap: () => unawaited(_openNoteEditor()),
+            );
+          },
+        ),
+      ),
+      const SizedBox(height: 8),
+      BlocBuilder<NoteLockCubit, NoteLockState>(
+        builder: (context, lock) => ValueListenableBuilder<List<String>>(
+          valueListenable: _tags,
+          builder: (context, tags, _) => Align(
+            alignment: Alignment.centerLeft,
+            child: TagsPill(
+              count: tags.length,
+              concealed: lock.conceals && _entry?.tags.isNotEmpty == true,
+              onTap: () => unawaited(_openTags()),
+            ),
+          ),
+        ),
+      ),
+    ];
+  }
+
+  /// Save, and the pills when they are not scrolling, pinned above the tab bar.
   Widget _buildActions(AppStrings strings) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        BlocBuilder<NoteLockCubit, NoteLockState>(
-          builder: (context, lock) => AnimatedBuilder(
-            animation: _noteController,
-            builder: (context, _) {
-              final note = _noteController.text.trim();
-              final concealed = _noteIsConcealed(lock);
-              return _NotePill(
-                text: concealed
-                    ? strings.noteLockedLabel
-                    : note.isEmpty
-                        ? _notePrompt(strings)
-                        : note.split('\n').first,
-                hasNote: note.isNotEmpty,
-                concealed: concealed,
-                onTap: () => unawaited(_openNoteEditor()),
-              );
-            },
-          ),
-        ),
-        const SizedBox(height: 8),
-        BlocBuilder<NoteLockCubit, NoteLockState>(
-          builder: (context, lock) => ValueListenableBuilder<List<String>>(
-            valueListenable: _tags,
-            builder: (context, tags, _) => Align(
-              alignment: Alignment.centerLeft,
-              child: TagsPill(
-                count: tags.length,
-                concealed: lock.conceals && _entry?.tags.isNotEmpty == true,
-                onTap: () => unawaited(_openTags()),
-              ),
-            ),
-          ),
-        ),
+        if (!_pillsScroll) ..._buildPills(strings),
         const SizedBox(height: 12),
         Center(
           child: ConstrainedBox(

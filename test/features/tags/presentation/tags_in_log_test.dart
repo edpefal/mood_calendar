@@ -38,6 +38,7 @@ void main() {
     WidgetTester tester, {
     bool subscribed = false,
     bool lockEnabled = false,
+    double textScale = 1,
   }) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -56,9 +57,16 @@ void main() {
           isSubscribed: () => true,
           enabled: lockEnabled,
         ),
-        home: LogScreen(
-          selectedDate: _today,
-          clock: () => DateTime(2026, 12, 4, 15),
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: TextScaler.linear(textScale),
+            ),
+            child: LogScreen(
+              selectedDate: _today,
+              clock: () => DateTime(2026, 12, 4, 15),
+            ),
+          ),
         ),
       ),
     );
@@ -74,6 +82,48 @@ void main() {
     await tester.tap(find.byType(GradientPillButton).first);
     await tester.pumpAndSettle();
   }
+
+  group('large text', () {
+    testWidgets('keeps both pills pinned at a regular size', (tester) async {
+      await pump(tester);
+
+      expect(
+        find.ancestor(
+          of: find.text(strings.tagsPill),
+          matching: find.byType(Scrollable),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('moves the pills into the scroll and keeps Save in view',
+        (tester) async {
+      await pump(tester, textScale: 2);
+
+      expect(
+        find.ancestor(
+          of: find.text(strings.tagsPill),
+          matching: find.byType(Scrollable),
+        ),
+        findsWidgets,
+      );
+      final save = tester.getRect(find.byType(GradientPillButton).first);
+      expect(save.bottom, lessThanOrEqualTo(844));
+
+      await tester.scrollUntilVisible(
+        find.text(strings.tagsPill),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      // Scrolling stops as soon as the pill peeks out, which can be under Save.
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, -300));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(strings.tagsPill));
+      await tester.pumpAndSettle();
+
+      expect(find.text(strings.tagsDone), findsOneWidget);
+    });
+  });
 
   group('Saved state', () {
     testWidgets('shows the tags as read-only chips', (tester) async {
