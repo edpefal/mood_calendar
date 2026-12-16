@@ -619,6 +619,10 @@ class AppStringsIt extends AppStrings {
   String get tagsPill => 'Tag';
   @override
   String tagsPillWithCount(int count) => 'Tag · $count';
+
+  @override
+  String tagsUsage(int day, int dayLimit, int names, int nameLimit) =>
+      '$day su $dayLimit etichette per questo giorno · $names su $nameLimit nomi in uso';
   @override
   String get tagsSheetTitle => 'Tag del giorno';
   @override

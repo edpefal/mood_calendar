@@ -284,6 +284,7 @@ class _TagsSheetState extends State<_TagsSheet> {
           valueListenable: widget.tags,
           builder: (context, dayTags, _) {
             final vocabulary = _vocabulary();
+            final policy = TagPolicy(isPremium: _isPremium);
             final inUse = vocabulary.orderedFor(dayTags);
             final inUseKeys = {for (final n in inUse) TagNormalizer.key(n)};
             final suggestions = [
@@ -317,7 +318,20 @@ class _TagsSheetState extends State<_TagsSheet> {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 4),
+                  Text(
+                    strings.tagsUsage(
+                      dayTags.length,
+                      policy.tagsPerDay,
+                      vocabulary.size,
+                      policy.vocabularyLimit,
+                    ),
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
                   if (inUse.isNotEmpty)
                     Wrap(
                       spacing: 8,
