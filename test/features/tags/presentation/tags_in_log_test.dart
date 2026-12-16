@@ -229,6 +229,32 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('a subscriber at five tags is told why, with no paywall',
+        (tester) async {
+      repository.entries.add(
+        _entry(tags: ['Work', 'Sleep', 'Family', 'Friends', 'Study']),
+      );
+      await pump(tester, subscribed: true);
+      await tester.tap(find.text(strings.editEntryButton));
+      await tester.pumpAndSettle();
+
+      await openTagsSheet(tester);
+      await tester.tap(find.text('Exercise'));
+      await tester.pumpAndSettle();
+
+      expect(find.text(strings.tagsDayFullNotice(5)), findsOneWidget);
+      expect(find.text(strings.tagsPremiumCapsule), findsNothing);
+
+      // Removing one clears the notice and makes room again.
+      await tester.tap(find.text('Study'));
+      await tester.pumpAndSettle();
+      expect(find.text(strings.tagsDayFullNotice(5)), findsNothing);
+      await tester.tap(find.text('Exercise'));
+      await tester.pumpAndSettle();
+      expect(find.text(strings.tagsDayFullNotice(5)), findsNothing);
+      expect(find.text(strings.tagsUsage(5, 5, 5, 30)), findsOneWidget);
+    });
+
     testWidgets('the sheet shows how much of the free limits is used',
         (tester) async {
       repository.entries.add(_entry(tags: ['Work', 'Sleep']));

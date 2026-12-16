@@ -83,6 +83,9 @@ class _TagsSheetState extends State<_TagsSheet> {
   late List<MoodEntry> _entries = widget.entries;
   bool _editing = false;
 
+  /// Says which limit stopped the last tag a subscriber tried to add.
+  String? _notice;
+
   @override
   void dispose() {
     _field.dispose();
@@ -114,6 +117,7 @@ class _TagsSheetState extends State<_TagsSheet> {
       a.year == b.year && a.month == b.month && a.day == b.day;
 
   void _toggle(String name) {
+    if (_notice != null) setState(() => _notice = null);
     final current = widget.tags.value;
     final index = current.indexWhere((t) => TagNormalizer.sameTag(t, name));
     if (index >= 0) {
@@ -136,6 +140,17 @@ class _TagsSheetState extends State<_TagsSheet> {
       vocabulary: vocabulary,
     );
     if (block != null) {
+      final policy = TagPolicy(isPremium: _isPremium);
+      if (policy.isPremium) {
+        // Premium cannot help someone who already has it: say which limit it was.
+        final strings = AppStrings.of(context);
+        setState(() {
+          _notice = block == TagBlock.dayFull
+              ? strings.tagsDayFullNotice(policy.tagsPerDay)
+              : strings.tagsVocabularyFullNotice(policy.vocabularyLimit);
+        });
+        return;
+      }
       showPremiumSheet(
         context,
         source: PremiumSource.tags,
@@ -143,6 +158,7 @@ class _TagsSheetState extends State<_TagsSheet> {
       );
       return;
     }
+    if (_notice != null) setState(() => _notice = null);
     widget.tags.value = [...current, name];
   }
 
@@ -285,6 +301,7 @@ class _TagsSheetState extends State<_TagsSheet> {
           builder: (context, dayTags, _) {
             final vocabulary = _vocabulary();
             final policy = TagPolicy(isPremium: _isPremium);
+            final dayFull = dayTags.length >= policy.tagsPerDay;
             final inUse = vocabulary.orderedFor(dayTags);
             final inUseKeys = {for (final n in inUse) TagNormalizer.key(n)};
             final suggestions = [
@@ -328,9 +345,20 @@ class _TagsSheetState extends State<_TagsSheet> {
                     ),
                     style: TextStyle(
                       fontSize: 13,
-                      color: palette.textSecondary,
+                      fontWeight: dayFull ? FontWeight.w600 : FontWeight.w400,
+                      color: dayFull ? palette.text : palette.textSecondary,
                     ),
                   ),
+                  if (_notice != null) ...[
+                    const SizedBox(height: 8),
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        _notice!,
+                        style: TextStyle(fontSize: 13, color: palette.text),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 12),
                   if (inUse.isNotEmpty)
                     Wrap(
@@ -344,6 +372,10 @@ class _TagsSheetState extends State<_TagsSheet> {
                                 dayTags
                                     .any((t) => TagNormalizer.sameTag(t, name)),
                             editing: _editing,
+                            dimmed: !_editing &&
+                                dayFull &&
+                                !dayTags
+                                    .any((t) => TagNormalizer.sameTag(t, name)),
                             onTap: () =>
                                 _editing ? _manage(name) : _toggle(name),
                           ),
@@ -389,6 +421,7 @@ class _TagsSheetState extends State<_TagsSheet> {
                               label: name,
                               selected: false,
                               suggestion: true,
+                              dimmed: dayFull,
                               onTap: () => _add(name),
                             ),
                         ],
@@ -504,8 +537,11 @@ class _SheetChip extends StatelessWidget {
     required this.onTap,
     this.suggestion = false,
     this.editing = false,
+    this.dimmed = false,
   });
 
+  /// Still tappable (it explains the limit) but looks unavailable.
+  final bool dimmed;
   final String label;
   final bool selected;
   final bool suggestion;
@@ -530,41 +566,44 @@ class _SheetChip extends StatelessWidget {
       label: label,
       onTap: onTap,
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: background,
-              borderRadius: BorderRadius.circular(999),
-              border: suggestion
-                  ? Border.all(color: palette.ink.withValues(alpha: 0.12))
-                  : null,
-            ),
-            // widthFactor keeps the chip as wide as its text inside a Wrap.
-            child: Center(
-              widthFactor: 1,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Flexible(
-                    child: Text(
-                      label,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.w500,
-                        color: foreground,
+      child: Opacity(
+        opacity: dimmed ? 0.45 : 1,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: background,
+                borderRadius: BorderRadius.circular(999),
+                border: suggestion
+                    ? Border.all(color: palette.ink.withValues(alpha: 0.12))
+                    : null,
+              ),
+              // widthFactor keeps the chip as wide as its text inside a Wrap.
+              child: Center(
+                widthFactor: 1,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: foreground,
+                        ),
                       ),
                     ),
-                  ),
-                  if (editing) ...[
-                    const SizedBox(width: 6),
-                    Icon(Icons.edit_outlined, size: 14, color: foreground),
+                    if (editing) ...[
+                      const SizedBox(width: 6),
+                      Icon(Icons.edit_outlined, size: 14, color: foreground),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
