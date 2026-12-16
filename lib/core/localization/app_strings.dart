@@ -308,6 +308,9 @@ abstract class AppStrings {
   // Day tags
   String get tagsPill;
   String tagsPillWithCount(int count);
+
+  /// How much of the tag limits is used: tags on this day and names in use.
+  String tagsUsage(int day, int dayLimit, int names, int nameLimit);
   String get tagsSheetTitle;
   String get tagsNewHint;
   String get tagsSuggestions;

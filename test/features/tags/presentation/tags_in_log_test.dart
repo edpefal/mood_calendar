@@ -229,6 +229,35 @@ void main() {
       await tester.pumpAndSettle();
     });
 
+    testWidgets('the sheet shows how much of the free limits is used',
+        (tester) async {
+      repository.entries.add(_entry(tags: ['Work', 'Sleep']));
+      await pump(tester);
+      await tester.tap(find.text(strings.editEntryButton));
+      await tester.pumpAndSettle();
+
+      await openTagsSheet(tester);
+
+      expect(find.text(strings.tagsUsage(2, 2, 2, 10)), findsOneWidget);
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('the sheet shows the subscriber limits and updates live',
+        (tester) async {
+      repository.entries.add(_entry(tags: ['Work', 'Sleep']));
+      await pump(tester, subscribed: true);
+      await tester.tap(find.text(strings.editEntryButton));
+      await tester.pumpAndSettle();
+
+      await openTagsSheet(tester);
+      expect(find.text(strings.tagsUsage(2, 5, 2, 30)), findsOneWidget);
+
+      await tester.tap(find.text('Exercise'));
+      await tester.pumpAndSettle();
+      expect(find.text(strings.tagsUsage(3, 5, 3, 30)), findsOneWidget);
+    });
+
     testWidgets('a subscriber can use up to five tags in a day',
         (tester) async {
       repository.entries.add(_entry(tags: ['Work', 'Sleep']));
