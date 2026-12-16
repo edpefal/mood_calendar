@@ -623,6 +623,14 @@ class AppStringsIt extends AppStrings {
   @override
   String tagsUsage(int day, int dayLimit, int names, int nameLimit) =>
       '$day su $dayLimit etichette per questo giorno · $names su $nameLimit nomi in uso';
+
+  @override
+  String tagsDayFullNotice(int limit) =>
+      'Questo giorno ha già $limit etichette. Rimuovine una per aggiungerne un’altra.';
+
+  @override
+  String tagsVocabularyFullNotice(int limit) =>
+      'Usi già $limit nomi di etichetta diversi. Rimuovine uno dai tuoi giorni per crearne uno nuovo.';
   @override
   String get tagsSheetTitle => 'Tag del giorno';
   @override

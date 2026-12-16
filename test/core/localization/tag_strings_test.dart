@@ -25,6 +25,8 @@ void main() {
           strings.tagsPill,
           strings.tagsPillWithCount(2),
           strings.tagsUsage(1, 2, 3, 10),
+          strings.tagsDayFullNotice(5),
+          strings.tagsVocabularyFullNotice(30),
           strings.tagsSheetTitle,
           strings.tagsNewHint,
           strings.tagsSuggestions,

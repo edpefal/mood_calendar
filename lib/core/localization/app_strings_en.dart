@@ -611,6 +611,14 @@ class AppStringsEn extends AppStrings {
   @override
   String tagsUsage(int day, int dayLimit, int names, int nameLimit) =>
       '$day of $dayLimit tags for this day · $names of $nameLimit names in use';
+
+  @override
+  String tagsDayFullNotice(int limit) =>
+      'This day already has $limit tags. Remove one to add another.';
+
+  @override
+  String tagsVocabularyFullNotice(int limit) =>
+      'You already use $limit different tag names. Remove a name from your days to create a new one.';
   @override
   String get tagsSheetTitle => 'Tags for this day';
   @override
