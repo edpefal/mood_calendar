@@ -91,78 +91,41 @@ void main() {
   });
 
   group('TagPolicy', () {
-    TagVocabulary vocabularyOf(int names) => TagVocabulary.fromEntries([
-          for (var i = 0; i < names; i++) entry(1 + i % 28, ['Tag $i']),
-        ]);
-
     test('free: two tags a day', () {
       const policy = TagPolicy(isPremium: false);
-      final vocabulary = vocabularyOf(3);
 
+      expect(policy.blockFor(name: 'Tag 2', dayTags: ['Tag 0']), isNull);
       expect(
-        policy.blockFor(
-            name: 'Tag 2', dayTags: ['Tag 0'], vocabulary: vocabulary),
-        isNull,
-      );
-      expect(
-        policy.blockFor(
-            name: 'Tag 2', dayTags: ['Tag 0', 'Tag 1'], vocabulary: vocabulary),
+        policy.blockFor(name: 'Tag 2', dayTags: ['Tag 0', 'Tag 1']),
         TagBlock.dayFull,
       );
     });
 
-    test('free: ten names, but reusing one in use is never blocked', () {
-      const policy = TagPolicy(isPremium: false);
-      final vocabulary = vocabularyOf(10);
-
-      expect(
-        policy.blockFor(name: 'New', dayTags: const [], vocabulary: vocabulary),
-        TagBlock.vocabularyFull,
-      );
-      expect(
-        policy.blockFor(
-            name: 'tag 3', dayTags: const [], vocabulary: vocabulary),
-        isNull,
-      );
-    });
-
-    test('premium: five a day and thirty names', () {
+    test('premium: five tags a day', () {
       const policy = TagPolicy(isPremium: true);
 
       expect(
-        policy.blockFor(
-          name: 'Tag 9',
-          dayTags: ['a', 'b', 'c', 'd', 'e'],
-          vocabulary: vocabularyOf(3),
-        ),
-        TagBlock.dayFull,
-      );
-      expect(
-        policy.blockFor(
-            name: 'New', dayTags: const [], vocabulary: vocabularyOf(30)),
-        TagBlock.vocabularyFull,
-      );
-      expect(
-        policy.blockFor(
-            name: 'New', dayTags: const [], vocabulary: vocabularyOf(29)),
+        policy.blockFor(name: 'Tag 9', dayTags: ['a', 'b', 'c', 'd']),
         isNull,
       );
+      expect(
+        policy.blockFor(name: 'Tag 9', dayTags: ['a', 'b', 'c', 'd', 'e']),
+        TagBlock.dayFull,
+      );
+    });
+
+    test('how many different names exist is never limited', () {
+      const policy = TagPolicy(isPremium: false);
+
+      expect(policy.blockFor(name: 'New', dayTags: const []), isNull);
     });
 
     test('a day above the limit still blocks adding but not what it has', () {
       const policy = TagPolicy(isPremium: false);
       final dayTags = ['a', 'b', 'c', 'd', 'e'];
 
-      expect(
-        policy.blockFor(
-            name: 'x', dayTags: dayTags, vocabulary: vocabularyOf(1)),
-        TagBlock.dayFull,
-      );
-      expect(
-        policy.blockFor(
-            name: 'C', dayTags: dayTags, vocabulary: vocabularyOf(1)),
-        isNull,
-      );
+      expect(policy.blockFor(name: 'x', dayTags: dayTags), TagBlock.dayFull);
+      expect(policy.blockFor(name: 'C', dayTags: dayTags), isNull);
     });
   });
 }

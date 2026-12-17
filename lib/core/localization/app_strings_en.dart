@@ -609,16 +609,16 @@ class AppStringsEn extends AppStrings {
   String tagsPillWithCount(int count) => 'Tags · $count';
 
   @override
-  String tagsUsage(int day, int dayLimit, int names, int nameLimit) =>
-      '$day of $dayLimit tags for this day · $names of $nameLimit names in use';
+  String tagsUsage(int day, int limit) =>
+      '$day of $limit tags for this day';
 
   @override
   String tagsDayFullNotice(int limit) =>
       'This day already has $limit tags. Remove one to add another.';
 
   @override
-  String tagsVocabularyFullNotice(int limit) =>
-      'You already use $limit different tag names. Remove a name from your days to create a new one.';
+  String get tagsUnsavedHint =>
+      'Tags are saved with the day. Tap Save to keep them.';
   @override
   String get tagsSheetTitle => 'Tags for this day';
   @override

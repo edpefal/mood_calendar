@@ -309,14 +309,14 @@ abstract class AppStrings {
   String get tagsPill;
   String tagsPillWithCount(int count);
 
-  /// How much of the tag limits is used: tags on this day and names in use.
-  String tagsUsage(int day, int dayLimit, int names, int nameLimit);
+  /// How much of the tags-per-day limit the day has used.
+  String tagsUsage(int day, int limit);
 
   /// Shown to a subscriber who reaches the tags-per-day limit.
   String tagsDayFullNotice(int limit);
 
-  /// Shown to a subscriber who reaches the limit of different tag names.
-  String tagsVocabularyFullNotice(int limit);
+  /// Reminds that tags are only written when the day is saved.
+  String get tagsUnsavedHint;
   String get tagsSheetTitle;
   String get tagsNewHint;
   String get tagsSuggestions;

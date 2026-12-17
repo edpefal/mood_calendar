@@ -617,16 +617,16 @@ class AppStringsDe extends AppStrings {
   String tagsPillWithCount(int count) => 'Tags · $count';
 
   @override
-  String tagsUsage(int day, int dayLimit, int names, int nameLimit) =>
-      '$day von $dayLimit Tags für diesen Tag · $names von $nameLimit Namen in Gebrauch';
+  String tagsUsage(int day, int limit) =>
+      '$day von $limit Tags für diesen Tag';
 
   @override
   String tagsDayFullNotice(int limit) =>
       'Dieser Tag hat schon $limit Tags. Entferne einen, um einen neuen hinzuzufügen.';
 
   @override
-  String tagsVocabularyFullNotice(int limit) =>
-      'Du nutzt schon $limit verschiedene Tag-Namen. Entferne einen aus deinen Tagen, um einen neuen anzulegen.';
+  String get tagsUnsavedHint =>
+      'Tags werden mit dem Tag gespeichert. Tippe auf Speichern, um sie zu behalten.';
   @override
   String get tagsSheetTitle => 'Tags für diesen Tag';
   @override

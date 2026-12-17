@@ -42,34 +42,41 @@ Al crear o importar una etiqueta, la app SHALL recortar los espacios de los extr
 - **THEN** el campo no acepta más texto a partir del carácter 20
 
 ### Requirement: Topes de etiquetas
-Sin suscripción activa, la app SHALL permitir hasta 2 etiquetas por día y hasta 10 nombres distintos en el vocabulario. Con suscripción activa, hasta 5 por día y hasta 30 en total. El tope por día SHALL impedir agregar una etiqueta a un día que ya tiene tantas como el tope o más. El tope total SHALL impedir únicamente **crear un nombre nuevo**: usar en otro día un nombre que ya está en el vocabulario NO SHALL estar limitado por el tope total. Quitar una etiqueta de un día, renombrar y borrar NO SHALL bloquearse nunca. Fusionar al renombrar nunca SHALL aumentar el total. La app NO SHALL recortar, ocultar ni borrar por sí sola etiquetas existentes, aunque superen el tope (por ejemplo tras importar o tras vencer la suscripción).
+Sin suscripción activa, la app SHALL permitir hasta 2 etiquetas por día; con suscripción activa, hasta 5 por día. El tope SHALL impedir agregar una etiqueta a un día que ya tiene tantas como el tope o más. La cantidad de nombres distintos NO SHALL estar limitada. Quitar una etiqueta de un día, renombrar y borrar NO SHALL bloquearse nunca. La app NO SHALL recortar, ocultar ni borrar por sí sola etiquetas existentes, aunque superen el tope (por ejemplo tras importar o tras vencer la suscripción). La hoja SHALL mostrar cuántas etiquetas lleva el día frente al tope, resaltar la cifra cuando esté llena y atenuar lo que ya no se puede agregar sin dejar de poder tocarlo.
 
 #### Scenario: Tope por día sin suscripción
 - **WHEN** el usuario sin suscripción tiene 2 etiquetas en el día e intenta agregar una tercera
 - **THEN** la app no la agrega y se abre la hoja de suscripción
 
-#### Scenario: Tope total sin suscripción
-- **WHEN** el usuario sin suscripción tiene 10 nombres en uso y confirma un nombre nuevo
-- **THEN** la app no lo crea y se abre la hoja de suscripción
-
-#### Scenario: Reutilizar con el vocabulario lleno
-- **WHEN** el usuario sin suscripción tiene 10 nombres en uso y agrega a otro día uno de ellos
-- **THEN** la etiqueta se agrega sin abrir la hoja de suscripción
+#### Scenario: Nombres sin tope
+- **WHEN** el usuario tiene 40 nombres distintos en uso y crea uno nuevo en un día con espacio
+- **THEN** la etiqueta se agrega
 
 #### Scenario: Suscriptor
 - **WHEN** un suscriptor tiene 4 etiquetas en el día y agrega una quinta
-- **THEN** la etiqueta se agrega; una sexta no se agrega y tampoco se abre la hoja de suscripción, porque ya es suscriptor
+- **THEN** la etiqueta se agrega; una sexta no se agrega, no se abre la hoja de suscripción y la hoja explica el tope
 
 #### Scenario: Vencimiento de la suscripción
-- **WHEN** el vencimiento deja a un usuario con 25 nombres y días con 5 etiquetas
+- **WHEN** el vencimiento deja a un usuario con días de 5 etiquetas
 - **THEN** conserva todas sus etiquetas y entradas; solo no puede agregar etiquetas por encima del tope gratuito
 
 #### Scenario: Quitar con el día lleno
 - **WHEN** un día supera el tope por día y el usuario quita una de sus etiquetas
 - **THEN** la etiqueta se quita sin ningún aviso del tope
 
+#### Scenario: Contador
+- **WHEN** el usuario abre la hoja de un día con 2 etiquetas y sin suscripción
+- **THEN** la hoja muestra "2 de 2 etiquetas este día" resaltado y las etiquetas que no están elegidas se ven atenuadas
+
+### Requirement: Aviso de etiquetas sin guardar
+Mientras las etiquetas del borrador difieran de las guardadas para ese día, la hoja SHALL indicar que las etiquetas se guardan con el día y que hay que tocar Guardar para conservarlas, y SHALL quitar el aviso cuando coincidan.
+
+#### Scenario: Cambio sin guardar
+- **WHEN** el usuario agrega una etiqueta en la hoja de un día ya guardado
+- **THEN** la hoja muestra el aviso de que se guardan con el día
+
 ### Requirement: Al llegar al tope se ofrece la suscripción sin perder el borrador
-Cuando el usuario toque una etiqueta del vocabulario con el día ya en su tope, confirme un nombre nuevo con el vocabulario en su tope o toque una sugerencia en ese caso, la app SHALL abrir la hoja de suscripción con `source` igual a `tags` y una cápsula de contexto "Más etiquetas con Premium", sin crear ni agregar nada y sin cambiar el mood, la fecha, la nota ni las etiquetas del borrador. Las sugerencias SHALL seguir mostrándose aunque el vocabulario esté en su tope. Al completar una compra la hoja SHALL cerrarse y el usuario SHALL volver a la hoja de etiquetas con el borrador intacto, sin que la etiqueta pendiente se aplique sola. La hoja NO SHALL abrirse a un suscriptor.
+Cuando un usuario sin suscripción toque una etiqueta, confirme un nombre nuevo o toque una sugerencia con el día ya en su tope, la app SHALL abrir la hoja de suscripción con `source` igual a `tags` y una cápsula de contexto "Más etiquetas con Premium", sin crear ni agregar nada y sin cambiar el mood, la fecha, la nota ni las etiquetas del borrador. Al completar una compra la hoja SHALL cerrarse y el usuario SHALL volver a la hoja de etiquetas con el borrador intacto, sin que la etiqueta pendiente se aplique sola. La hoja NO SHALL abrirse a un suscriptor: a este la hoja de etiquetas SHALL decirle que el día ya tiene el máximo de etiquetas y que quite una para agregar otra, junto al botón Hecho.
 
 #### Scenario: Borrador intacto
 - **WHEN** el usuario sin suscripción tiene un mood elegido, una nota escrita y 2 etiquetas, y toca una tercera

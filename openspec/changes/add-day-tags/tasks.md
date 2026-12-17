@@ -8,7 +8,7 @@
 
 - [x] 2.1 Servicio puro de normalización del nombre (recortar y reducir espacios, comparar sin mayúsculas ni acentos conservando la primera forma, vacío no válido, tope de 20 caracteres)
 - [x] 2.2 Servicio puro de vocabulario: nombres en uso por entradas, uso por nombre, orden de la hoja (del día, por uso con desempate alfabético, sugerencias al final)
-- [x] 2.3 Política de topes (2 por día y 10 en total sin suscripción; 5 y 30 con Premium): agregar, crear un nombre nuevo, y quitar, renombrar y borrar siempre permitidos
+- [x] 2.3 Política de topes (2 por día sin suscripción y 5 con Premium; sin tope de nombres, quitado el 2026-12-16): agregar, y quitar, renombrar y borrar siempre permitidos
 - [x] 2.4 Tests de las tres piezas, incluido el vocabulario por encima del tope tras importar o vencer la suscripción
 
 ## 3. Que ningún camino pierda las etiquetas
@@ -37,7 +37,8 @@
 - [x] 6.1 Valor `tags` en `PremiumSource` y cápsula de contexto "Más etiquetas con Premium" en `showPremiumSheet`
 - [x] 6.2 Abrir la hoja al tocar el tope (etiqueta con el día lleno, nombre nuevo o sugerencia con el vocabulario lleno), sin tocar el borrador; las sugerencias siguen visibles
 - [x] 6.3 Tras comprar, volver a la hoja de etiquetas sin aplicar la etiqueta pendiente; nunca abrir la hoja a un suscriptor
-- [x] 6.4 Tests con `FakeMoodEntitlementsRepository`: ambos topes sin y con suscripción, reutilizar con el vocabulario lleno, vencimiento sin recorte
+- [x] 6.4 Tests con `FakeMoodEntitlementsRepository`: el tope sin y con suscripción, vencimiento sin recorte
+- [x] 6.5 (2026-12-16) Quitar el tope de nombres; contador del día en la hoja, aviso de tope para el suscriptor junto a Hecho y aviso de etiquetas sin guardar
 
 ## 7. Renombrar y borrar
 

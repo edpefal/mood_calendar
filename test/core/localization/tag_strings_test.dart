@@ -24,9 +24,9 @@ void main() {
         final texts = [
           strings.tagsPill,
           strings.tagsPillWithCount(2),
-          strings.tagsUsage(1, 2, 3, 10),
+          strings.tagsUsage(1, 2),
           strings.tagsDayFullNotice(5),
-          strings.tagsVocabularyFullNotice(30),
+          strings.tagsUnsavedHint,
           strings.tagsSheetTitle,
           strings.tagsNewHint,
           strings.tagsSuggestions,
@@ -44,8 +44,8 @@ void main() {
           expect(text.trim(), isNotEmpty);
         }
         expect(strings.tagsPillWithCount(2), contains('2'));
-        final usage = strings.tagsUsage(1, 2, 3, 10);
-        for (final n in ['1', '2', '3', '10']) {
+        final usage = strings.tagsUsage(1, 2);
+        for (final n in ['1', '2']) {
           expect(usage, contains(n));
         }
       });

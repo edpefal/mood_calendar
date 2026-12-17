@@ -620,16 +620,16 @@ class AppStringsFr extends AppStrings {
   String tagsPillWithCount(int count) => 'Étiquettes · $count';
 
   @override
-  String tagsUsage(int day, int dayLimit, int names, int nameLimit) =>
-      '$day sur $dayLimit étiquettes ce jour · $names sur $nameLimit noms utilisés';
+  String tagsUsage(int day, int limit) =>
+      '$day sur $limit étiquettes ce jour';
 
   @override
   String tagsDayFullNotice(int limit) =>
       'Cette journée a déjà $limit étiquettes. Retirez-en une pour en ajouter une autre.';
 
   @override
-  String tagsVocabularyFullNotice(int limit) =>
-      'Vous utilisez déjà $limit noms d’étiquettes différents. Retirez-en un de vos journées pour en créer un nouveau.';
+  String get tagsUnsavedHint =>
+      'Les étiquettes sont enregistrées avec la journée. Touchez Enregistrer pour les garder.';
   @override
   String get tagsSheetTitle => 'Étiquettes du jour';
   @override
