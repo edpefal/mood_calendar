@@ -3,16 +3,17 @@
 Mood Calendar es una app Flutter para registrar el estado de ánimo de cada día, añadir una nota y revisar el mes en un calendario de colores. Los datos viven solo en el dispositivo. Está disponible en iOS y Android (mismo identificador, `com.artlab.moodcalendar`) y en cinco idiomas: inglés, español, alemán, francés e italiano.
 
 - Sitio: <https://moodcalendar.app> (política de privacidad, términos y soporte)
-- Versión actual: `1.10.1+50` (ver `pubspec.yaml`). La **1.10.1** (rediseño completo, ícono nuevo, onboarding, bloqueo de notas e Insights) está publicada en App Store (build 49) y en Google Play (build 50); antes salieron la 1.10.0 (suscripción Premium) y la 1.9.0 (Apple Watch). El estado al día está en `CLAUDE.md`.
+- Versión actual: `1.12.0+58` (ver `pubspec.yaml`). La **1.12.0** (etiquetas por día) está en revisión de Apple y su build de Android espera publicarse; la 1.11.0 (importar historial) y la 1.10.1 (rediseño completo, onboarding, bloqueo de notas e Insights) ya están publicadas, y antes salieron la 1.10.0 (suscripción Premium) y la 1.9.0 (Apple Watch). El estado al día está en `CLAUDE.md`.
 
 ## Qué hace
 
 - **Registro diario** (pestaña Log): cuadrícula de moods agrupada por categoría (Positive, Peaceful, Neutral, Hard), una nota opcional por día y un estado "Saved" con la racha actual.
+- **Etiquetas por día**: hasta 2 etiquetas por día (5 con Premium), con sugerencias, renombrar con fusión y borrar. Se guardan con el día, se ocultan con el bloqueo de notas y viajan en la exportación y la importación.
 - **Catálogo de 19 moods**: 11 gratuitos y 8 premium. Los premium se desbloquean con una suscripción semanal, mensual o anual (3 días de prueba gratis solo en el anual, para clientes nuevos) que también abre los moods futuros; quien compró moods sueltos o Packs en versiones anteriores los conserva. Las compras pasan por RevenueCat (App Store y Google Play).
 - **Calendario mensual** con celdas teñidas por categoría, selector de mes y año, y un resumen con el mood más frecuente, la distribución por categoría y las rachas. Tocar un día con entrada abre su detalle (mood, nota y la hora en que se registró).
 - **Insights**: tendencia del ánimo (7, 30, 90 y 365 días), mood por día de la semana y Year in Pixels, calculados en el dispositivo. Gratis: resumen, rachas y tendencia de 7 y 30 días; el resto es Premium.
 - **Recordatorio diario** local, con hora configurable y autoguardado.
-- **Exportar el historial** en JSON y compartirlo con la hoja del sistema.
+- **Exportar e importar el historial** en JSON (con la hora de registro y las etiquetas): se comparte con la hoja del sistema y se puede traer a otro teléfono, también entre iPhone y Android. Lo que ya está en el teléfono nunca se reemplaza ni se borra.
 - **Calificar la app** de forma automática (en hitos de uso) y manual desde Ajustes.
 - **Apple Watch** (solo iOS): elegir el mood de hoy desde el reloj con un toque; el iPhone sigue siendo la única fuente de verdad.
 - **Onboarding** de cuatro pasos en la primera ejecución (hora del recordatorio, permiso de notificaciones y primer registro) y **bloqueo de notas** Premium con Face ID, huella o el código del dispositivo.
@@ -41,12 +42,12 @@ Los detalles están en la [política de privacidad](https://moodcalendar.app/pri
 - Notificaciones locales con `flutter_local_notifications` y `timezone`.
 - UI con `flutter_svg`, `google_fonts` (Poppins), `lottie` y `fl_chart` (gráficas de Insights).
 - Bloqueo de notas con `local_auth` (versiones fijadas por el CI; ver `CLAUDE.md`).
-- Plataforma: `in_app_review`, `url_launcher`, `package_info_plus`, `share_plus`, `path_provider`.
+- Plataforma: `in_app_review`, `url_launcher`, `package_info_plus`, `share_plus`, `path_provider` y `file_picker` (importar historial).
 - Código generado con `freezed`, `json_serializable` y `hive_generator`.
 
 ## Arquitectura
 
-Clean Architecture con siete features (`mood`, `purchases`, `settings`, `watch`, `insights`, `onboarding` y `note_lock`) y un `core/` compartido:
+Clean Architecture con ocho features (`mood`, `purchases`, `settings`, `watch`, `insights`, `onboarding`, `note_lock` y `tags`) y un `core/` compartido:
 
 ```text
 lib/
@@ -67,6 +68,7 @@ lib/
     insights/       # Pestaña Insights: servicios puros (tendencia, día de la semana, Year in Pixels) y tarjetas
     onboarding/     # Primera ejecución: 4 pasos y la decisión de cuándo mostrarlos
     note_lock/      # Bloqueo de notas con la autenticación del dispositivo
+    tags/           # Etiquetas por día: reglas puras (normalización, vocabulario, tope) y la hoja de etiquetas
     watch/          # Apple Watch (solo iOS): canal de plataforma, casos de uso y coordinador
   main.dart
 ```
