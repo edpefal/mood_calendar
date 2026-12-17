@@ -46,6 +46,60 @@ class SamplePixelsPreview extends StatelessWidget {
   }
 }
 
+/// Pairs of stacked bars, with no tag names at all.
+class SampleTagPreview extends StatelessWidget {
+  const SampleTagPreview({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = BrandPalette.of(context);
+    const pairs = [
+      ([5, 3, 1, 1], [2, 3, 3, 2]),
+      ([3, 5, 1, 1], [3, 2, 2, 3]),
+      ([1, 2, 3, 4], [4, 3, 2, 1]),
+    ];
+
+    Widget bar(List<int> shares) => SizedBox(
+          height: 12,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final category in MoodCategory.values)
+                Expanded(
+                  flex: shares[category.index],
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 1.5),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: palette.tint(category.tone).ring,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        );
+
+    return SizedBox(
+      height: 120,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          for (final (withTag, withoutTag) in pairs)
+            Column(
+              children: [
+                bar(withTag),
+                const SizedBox(height: 4),
+                bar(withoutTag),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class SampleBarsPreview extends StatelessWidget {
   const SampleBarsPreview({super.key});
 

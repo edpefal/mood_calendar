@@ -14,22 +14,26 @@ import '../../../mood/presentation/widgets/day_detail_sheet.dart';
 import '../../../mood/presentation/widgets/monthly_mood_summary_card.dart';
 import '../../../purchases/presentation/bloc/purchases_cubit.dart';
 import '../../../purchases/presentation/widgets/premium_sheet.dart';
+import '../../domain/services/tag_mood_breakdown.dart';
 import '../../domain/services/trend_calculator.dart';
 import '../../domain/services/weekday_profile.dart';
 import '../../domain/services/year_pixels.dart';
 import '../widgets/insight_previews.dart';
 import '../widgets/locked_insight_card.dart';
+import '../widgets/tag_mood_card.dart';
 import '../widgets/trend_card.dart';
 import '../widgets/weekday_card.dart';
 import '../widgets/year_pixels_card.dart';
 
 /// The Insights tab: the month so far, the streaks, the trend, the mood by
-/// day of the week and Year in Pixels. Everything is computed here from the
-/// entries the [MoodCubit] already holds; nothing leaves the device.
+/// day of the week, tags and mood, and Year in Pixels. Everything is computed
+/// here from the entries the [MoodCubit] already holds; nothing leaves the
+/// device.
 ///
 /// The summary, the streaks and the 7 and 30 day trend are free; the longer
-/// trends, the weekday card and Year in Pixels need the subscription. A user
-/// without it sees those cards blurred with "See with Premium".
+/// trends, the weekday card, tags and mood and Year in Pixels need the
+/// subscription. A user without it sees those cards blurred with "See with
+/// Premium".
 class InsightsScreen extends StatefulWidget {
   const InsightsScreen({
     super.key,
@@ -219,6 +223,15 @@ class _InsightsScreenState extends State<InsightsScreen> {
           LockedInsightCard(
             title: strings.weekdayTitle,
             preview: const SampleBarsPreview(),
+            onUnlock: _openPremium,
+          ),
+        const SizedBox(height: 16),
+        if (isPremium)
+          TagMoodCard(stats: TagMoodBreakdown.compute(_entries, today))
+        else
+          LockedInsightCard(
+            title: strings.tagMoodTitle,
+            preview: const SampleTagPreview(),
             onUnlock: _openPremium,
           ),
         const SizedBox(height: 16),

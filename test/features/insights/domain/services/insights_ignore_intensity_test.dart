@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mood_calendar/features/mood/domain/services/category_distribution.dart';
+import 'package:mood_calendar/features/insights/domain/services/tag_mood_breakdown.dart';
 import 'package:mood_calendar/features/insights/domain/services/trend_calculator.dart';
 import 'package:mood_calendar/features/insights/domain/services/weekday_profile.dart';
 import 'package:mood_calendar/features/insights/domain/services/year_pixels.dart';
@@ -45,6 +46,23 @@ void main() {
           for (final d in WeekdayProfile.compute(e).days)
             d == null ? null : (d.level, d.category),
         ];
+    expect(view(scrambled), view(low));
+  });
+
+  test('tags and mood ignore intensity', () {
+    List<Object> view(List<MoodEntry> e) {
+      final tagged = [
+        for (var i = 0; i < e.length; i++)
+          e[i].copyWith(tags: i < 7 ? ['Gym'] : const []),
+      ];
+      return [
+        for (final stat in TagMoodBreakdown.compute(tagged, today))
+          for (final share in [...stat.withTag, ...stat.withoutTag])
+            (stat.name, share.category, share.percent),
+      ];
+    }
+
+    expect(view(low), isNotEmpty);
     expect(view(scrambled), view(low));
   });
 
