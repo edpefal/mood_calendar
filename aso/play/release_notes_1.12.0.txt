@@ -1,0 +1,35 @@
+<en-US>
+Add tags to your days.
+• Tag any day with things like Work, Exercise or Friends (Log > Tags)
+• Free: 2 tags per day. Premium: up to 5 per day
+• Tags show on your saved day and in the day detail, and stay hidden while your notes are locked
+• Exported files include your tags, and importing brings them back
+</en-US>
+<es-419>
+Añade etiquetas a tus días.
+• Etiqueta cualquier día con cosas como Trabajo, Ejercicio o Amigos (Log > Etiquetas)
+• Gratis: 2 etiquetas por día. Premium: hasta 5 por día
+• Las etiquetas se ven en tu día guardado y en el detalle del día, y se ocultan mientras tus notas están bloqueadas
+• El archivo exportado incluye tus etiquetas y al importarlo se recuperan
+</es-419>
+<de-DE>
+Versieh deine Tage mit Tags.
+• Tagge jeden Tag mit Dingen wie Arbeit, Sport oder Freunde (Log > Tags)
+• Kostenlos: 2 Tags pro Tag. Premium: bis zu 5 pro Tag
+• Tags erscheinen im gespeicherten Tag und in den Tagesdetails und bleiben verborgen, solange deine Notizen gesperrt sind
+• Exportierte Dateien enthalten deine Tags und der Import stellt sie wieder her
+</de-DE>
+<fr-FR>
+Ajoutez des étiquettes à vos journées.
+• Étiquetez chaque jour avec des choses comme Travail, Sport ou Amis (Log > Étiquettes)
+• Gratuit : 2 étiquettes par jour. Premium : jusqu’à 5 par jour
+• Les étiquettes s’affichent sur la journée enregistrée et dans son détail, et restent masquées tant que vos notes sont verrouillées
+• Le fichier exporté inclut vos étiquettes et l’importation les restitue
+</fr-FR>
+<it-IT>
+Aggiungi etichette ai tuoi giorni.
+• Etichetta ogni giorno con cose come Lavoro, Sport o Amici (Log > Etichette)
+• Gratis: 2 etichette al giorno. Premium: fino a 5 al giorno
+• Le etichette compaiono nel giorno salvato e nel dettaglio del giorno e restano nascoste finché le note sono bloccate
+• Il file esportato include le tue etichette e l’importazione le ripristina
+</it-IT>
