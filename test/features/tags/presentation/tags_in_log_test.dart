@@ -252,10 +252,50 @@ void main() {
       await tester.tap(find.text('Exercise'));
       await tester.pumpAndSettle();
       expect(find.text(strings.tagsDayFullNotice(5)), findsNothing);
-      expect(find.text(strings.tagsUsage(5, 5, 5, 30)), findsOneWidget);
+      expect(find.text(strings.tagsUsage(5, 5)), findsOneWidget);
     });
 
-    testWidgets('the sheet shows how much of the free limits is used',
+    testWidgets('the sheet says the tags are not saved until the day is',
+        (tester) async {
+      repository.entries.add(_entry(tags: ['Work']));
+      await pump(tester);
+      await tester.tap(find.text(strings.editEntryButton));
+      await tester.pumpAndSettle();
+
+      await openTagsSheet(tester);
+      expect(find.text(strings.tagsUnsavedHint), findsNothing);
+
+      await tester.tap(find.text('Exercise'));
+      await tester.pumpAndSettle();
+      expect(find.text(strings.tagsUnsavedHint), findsOneWidget);
+
+      await tester.tap(find.text('Exercise').first);
+      await tester.pumpAndSettle();
+      expect(find.text(strings.tagsUnsavedHint), findsNothing);
+    });
+
+    testWidgets('the sheet lists names used on other days', (tester) async {
+      final yesterday = _today.subtract(const Duration(days: 1));
+      repository.entries.addAll([
+        MoodEntry(
+          date: yesterday,
+          mood: _calm,
+          intensity: 2,
+          tags: ['Gym', 'Family'],
+        ),
+        _entry(),
+      ]);
+      await pump(tester);
+      await tester.tap(find.text(strings.editEntryButton));
+      await tester.pumpAndSettle();
+
+      await openTagsSheet(tester);
+
+      expect(find.text('Gym'), findsOneWidget);
+      expect(find.text('Family'), findsOneWidget);
+    });
+
+    testWidgets('the sheet shows how many of the free tags the day has used',
         (tester) async {
       repository.entries.add(_entry(tags: ['Work', 'Sleep']));
       await pump(tester);
@@ -264,7 +304,7 @@ void main() {
 
       await openTagsSheet(tester);
 
-      expect(find.text(strings.tagsUsage(2, 2, 2, 10)), findsOneWidget);
+      expect(find.text(strings.tagsUsage(2, 2)), findsOneWidget);
       await tester.tapAt(const Offset(10, 10));
       await tester.pumpAndSettle();
     });
@@ -277,11 +317,11 @@ void main() {
       await tester.pumpAndSettle();
 
       await openTagsSheet(tester);
-      expect(find.text(strings.tagsUsage(2, 5, 2, 30)), findsOneWidget);
+      expect(find.text(strings.tagsUsage(2, 5)), findsOneWidget);
 
       await tester.tap(find.text('Exercise'));
       await tester.pumpAndSettle();
-      expect(find.text(strings.tagsUsage(3, 5, 3, 30)), findsOneWidget);
+      expect(find.text(strings.tagsUsage(3, 5)), findsOneWidget);
     });
 
     testWidgets('a subscriber can use up to five tags in a day',

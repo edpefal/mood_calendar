@@ -38,7 +38,7 @@ Este change es el bloque 2 de las etiquetas: usar lo que `add-day-tags` ya guard
 ## Risks / Trade-offs
 
 - **Correlación leída como causa** → solo "días con" y "días sin", sin verbos de efecto ni recomendaciones, y se revisa el texto en los 5 idiomas.
-- **Pocos datos al principio, sobre todo con el tope gratis de etiquetas** → la tarjeta es Premium, donde el tope es de 5 por día y 30 nombres, y el estado de datos insuficientes dice qué falta (etiquetar más días).
+- **Pocos datos al principio, sobre todo con el tope gratis de etiquetas** → la tarjeta es Premium, donde el tope es de 5 por día, y el estado de datos insuficientes dice qué falta (etiquetar más días).
 - **Etiquetas con distintas ortografías** → ya se normalizan al crearlas y al importar (`add-day-tags`); no se unifican sinónimos.
 - **Fuga de nombres con el bloqueo** → un único camino de presentación, descripción accesible sin nombres y un test que lo vigila.
 - **Umbrales demasiado bajos o altos** → viven juntos en `InsightsThresholds` y se ajustan tras probarlo con uso real.

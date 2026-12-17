@@ -28,13 +28,12 @@ Las etiquetas salen del análisis de competidores `aso/competitors/2026-11-29.md
 
 **D4. Normalización del nombre** (al teclear y en la importación): recortar los extremos y reducir los espacios repetidos a uno; comparar sin distinguir mayúsculas ni acentos y conservar la forma de la primera vez; vacío no se puede crear; no se acepta más de 20 caracteres al teclear (la importación corta a 20 sin descartar); un duplicado selecciona la existente sin error. No se unifican sinónimos ni `ß` con `ss`.
 
-**D5. Topes.** Gratis: 2 por día y 10 nombres distintos en total. Premium: 5 por día y 30. Nombre de hasta 20 caracteres para todos.
+**D5. Topes.** Gratis: 2 por día. Premium: 5 por día. Nombre de hasta 20 caracteres para todos. No hay tope de nombres distintos: se probó un tope de 10 y 30 y confundía, porque el del día se alcanza antes y el de nombres cuenta etiquetas aún sin guardar.
 - Quitar una etiqueta de un día, renombrar y borrar **nunca** se bloquean.
 - El tope por día frena agregar a un día que ya tiene tantas (o más).
-- El tope total frena solo **crear un nombre nuevo**; usar en otro día uno ya en uso es gratis aunque el vocabulario supere el tope.
-- Fusionar al renombrar nunca aumenta el total. Nada se recorta ni se oculta solo (como `unlocked`, que nunca reescribe lo histórico).
+- Nada se recorta ni se oculta solo (como `unlocked`, que nunca reescribe lo histórico).
 
-**D6. Qué pasa al tocar el tope.** Se abre `showPremiumSheet` con `source` = `tags` y una cápsula "Más etiquetas con Premium" (el patrón del mood bloqueado). El borrador queda intacto. Tocar un chip del vocabulario con el día lleno, confirmar un nombre nuevo con el vocabulario en 10 o tocar una sugerencia en ese caso abre la hoja y no crea nada. Si compra, vuelve a la hoja de etiquetas sin aplicar sola la etiqueta pendiente. Las sugerencias se siguen mostrando en el tope para no esconder el motivo.
+**D6. Qué pasa al tocar el tope.** Se abre `showPremiumSheet` con `source` = `tags` y una cápsula "Más etiquetas con Premium" (el patrón del mood bloqueado). El borrador queda intacto. Tocar una etiqueta o sugerencia con el día lleno abre la hoja y no agrega nada; a un suscriptor, que ya la tiene, la hoja de etiquetas le explica el tope junto a Hecho. El contador resalta el tope del día y atenúa lo que no se puede agregar. Si compra, vuelve a la hoja de etiquetas sin aplicar sola la etiqueta pendiente. Como las etiquetas se guardan con el día, la hoja avisa mientras el borrador difiera de lo guardado.
 
 **D7. Sugerencias.** Diez, en el idioma del dispositivo (ver el apéndice). Aparecen como chips apagados; al elegir una pasa a ser una etiqueta del usuario con su nombre guardado y no se traduce al cambiar el idioma. Solo las elegidas gastan cupo. Salen de la lista cuando el usuario ya tiene esa etiqueta. Sin términos de salud ("terapia", "medicación", "periodo").
 
@@ -65,7 +64,7 @@ Las etiquetas salen del análisis de competidores `aso/competitors/2026-11-29.md
 - **Texto como clave: renombrar toca muchas entradas** → un solo lote con volver a planificar; la fusión se avisa antes de confirmar.
 - **Las etiquetas revelan contenido sensible** (p. ej. "terapia" que escribe el propio usuario) → D8, un solo camino para mostrarlas y un test.
 - **La píldora "Étiquettes · 2" no cabe junto a la de la nota sin recortar el texto** → va debajo de la de nota; la cuadrícula, que se desplaza, cede esa altura.
-- **Un vocabulario libre se llena de variantes** → los topes y la normalización de D4/D5; los sinónimos no se unifican.
+- **Un vocabulario libre se llena de variantes** → el tope por día y la normalización de D4/D5; los sinónimos no se unifican.
 - **Los topes frenan una función nueva** → no quitan nada existente; el tope total solo frena crear nombres nuevos.
 - **El bloque 1 sale sin el cruce**, que es el motivo más fuerte para pagar → los topes dan una razón más débil; mitigarlo con pocas semanas entre ambas versiones.
 

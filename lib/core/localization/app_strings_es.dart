@@ -614,16 +614,16 @@ class AppStringsEs extends AppStrings {
   String tagsPillWithCount(int count) => 'Etiquetas · $count';
 
   @override
-  String tagsUsage(int day, int dayLimit, int names, int nameLimit) =>
-      '$day de $dayLimit etiquetas este día · $names de $nameLimit nombres en uso';
+  String tagsUsage(int day, int limit) =>
+      '$day de $limit etiquetas este día';
 
   @override
   String tagsDayFullNotice(int limit) =>
       'Este día ya tiene $limit etiquetas. Quita una para añadir otra.';
 
   @override
-  String tagsVocabularyFullNotice(int limit) =>
-      'Ya usas $limit nombres de etiqueta distintos. Quita uno de tus días para crear uno nuevo.';
+  String get tagsUnsavedHint =>
+      'Las etiquetas se guardan con el día. Toca Guardar para conservarlas.';
   @override
   String get tagsSheetTitle => 'Etiquetas del día';
   @override

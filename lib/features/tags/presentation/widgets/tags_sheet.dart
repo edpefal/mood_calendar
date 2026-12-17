@@ -113,6 +113,19 @@ class _TagsSheetState extends State<_TagsSheet> {
     ]);
   }
 
+  /// True when the draft of this day differs from what is stored for it.
+  bool _hasUnsaved(List<String> draft) {
+    final stored = <String>[
+      for (final entry in _entries)
+        if (_sameDay(entry.date, widget.date)) ...entry.tags,
+    ];
+    Set<String> keys(List<String> tags) =>
+        {for (final tag in tags) TagNormalizer.key(tag)};
+    final a = keys(stored);
+    final b = keys(draft);
+    return a.length != b.length || !a.containsAll(b);
+  }
+
   static bool _sameDay(DateTime a, DateTime b) =>
       a.year == b.year && a.month == b.month && a.day == b.day;
 
@@ -137,7 +150,6 @@ class _TagsSheetState extends State<_TagsSheet> {
     final block = TagPolicy(isPremium: _isPremium).blockFor(
       name: name,
       dayTags: current,
-      vocabulary: vocabulary,
     );
     if (block != null) {
       final policy = TagPolicy(isPremium: _isPremium);
@@ -145,9 +157,7 @@ class _TagsSheetState extends State<_TagsSheet> {
         // Premium cannot help someone who already has it: say which limit it was.
         final strings = AppStrings.of(context);
         setState(() {
-          _notice = block == TagBlock.dayFull
-              ? strings.tagsDayFullNotice(policy.tagsPerDay)
-              : strings.tagsVocabularyFullNotice(policy.vocabularyLimit);
+          _notice = strings.tagsDayFullNotice(policy.tagsPerDay);
         });
         return;
       }
@@ -337,25 +347,20 @@ class _TagsSheetState extends State<_TagsSheet> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    strings.tagsUsage(
-                      dayTags.length,
-                      policy.tagsPerDay,
-                      vocabulary.size,
-                      policy.vocabularyLimit,
-                    ),
+                    strings.tagsUsage(dayTags.length, policy.tagsPerDay),
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: dayFull ? FontWeight.w600 : FontWeight.w400,
                       color: dayFull ? palette.text : palette.textSecondary,
                     ),
                   ),
-                  if (_notice != null) ...[
-                    const SizedBox(height: 8),
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        _notice!,
-                        style: TextStyle(fontSize: 13, color: palette.text),
+                  if (_hasUnsaved(dayTags)) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      strings.tagsUnsavedHint,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: palette.textSecondary,
                       ),
                     ),
                   ],
@@ -427,6 +432,20 @@ class _TagsSheetState extends State<_TagsSheet> {
                         ],
                       ),
                     ],
+                  ],
+                  if (_notice != null) ...[
+                    const SizedBox(height: 16),
+                    Semantics(
+                      liveRegion: true,
+                      child: Text(
+                        _notice!,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: palette.text,
+                        ),
+                      ),
+                    ),
                   ],
                   const SizedBox(height: 24),
                   GradientPillButton(
