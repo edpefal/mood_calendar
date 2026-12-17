@@ -12,4 +12,16 @@ class InsightsThresholds {
 
   /// Entries needed in total for the weekday card to show anything.
   static const minEntriesForWeekdayProfile = 14;
+
+  /// Days the tags card looks back, today included.
+  static const tagMoodRangeDays = 90;
+
+  /// Days a tag needs both with and without it to be compared.
+  static const minDaysWithAndWithoutTag = 4;
+
+  /// Entries needed in the range for the tags card to show anything.
+  static const minEntriesForTagMood = 14;
+
+  /// Tags the card shows at most, the most used first.
+  static const maxTagsInTagMood = 5;
 }

@@ -545,6 +545,30 @@ class AppStringsIt extends AppStrings {
   @override
   String lockedCardSemantics(String title) =>
       '$title. Bloccato. Vedi con Premium';
+  @override
+  String get tagMoodTitle => 'Tag e umore';
+  @override
+  String tagMoodHeading(String tag, int days) =>
+      "$tag · $days ${days == 1 ? 'giorno' : 'giorni'}";
+  @override
+  String get tagMoodWithLabel => 'Giorni con';
+  @override
+  String get tagMoodWithoutLabel => 'Giorni senza';
+  @override
+  String tagMoodSemantics(
+    String tag,
+    int days,
+    String withShares,
+    String withoutShares,
+  ) =>
+      "$tag, $days ${days == 1 ? 'giorno' : 'giorni'}. "
+      '$tagMoodWithLabel: $withShares. $tagMoodWithoutLabel: $withoutShares';
+  @override
+  String get tagMoodNotEnoughBody =>
+      'Registra e aggiungi tag a più giorni per confrontarli.';
+  @override
+  String get tagMoodLockedSemantics =>
+      '$tagMoodTitle. $tagsLockedLabel. Tocca due volte per sbloccare';
 
   @override
   String get onboardingSkip => 'Salta';

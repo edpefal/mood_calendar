@@ -72,15 +72,18 @@ class LockedInsightCard extends StatelessWidget {
                               Icon(Icons.lock_rounded,
                                   size: 16, color: palette.onInk),
                               const SizedBox(width: 8),
-                              Text(
-                                strings.seeWithPremium,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .labelLarge
-                                    ?.copyWith(
-                                      color: palette.onInk,
-                                      fontWeight: FontWeight.w500,
-                                    ),
+                              // Wraps with large text instead of overflowing.
+                              Flexible(
+                                child: Text(
+                                  strings.seeWithPremium,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .labelLarge
+                                      ?.copyWith(
+                                        color: palette.onInk,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                ),
                               ),
                             ],
                           ),

@@ -65,7 +65,17 @@ class _TagChip extends StatelessWidget {
 
 /// "Tags locked": tapping it asks the system to authenticate.
 class LockedTagsMarker extends StatelessWidget {
-  const LockedTagsMarker({super.key});
+  const LockedTagsMarker({
+    super.key,
+    this.showAction = false,
+    this.semanticsLabel,
+  });
+
+  /// Also writes "Unlock", for places where the marker stands alone.
+  final bool showAction;
+
+  /// Read instead of "Tags locked" when the place needs to say more.
+  final String? semanticsLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -74,9 +84,28 @@ class LockedTagsMarker extends StatelessWidget {
     void unlock() =>
         context.read<NoteLockCubit>().unlock(strings.tagsReasonUnlock);
 
+    final marker = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.lock_outline_rounded,
+            size: 16, color: palette.textSecondary),
+        const SizedBox(width: 8),
+        Flexible(
+          child: Text(
+            strings.tagsLockedLabel,
+            style: TextStyle(
+              fontSize: 13,
+              height: 18 / 13,
+              color: palette.textSecondary,
+            ),
+          ),
+        ),
+      ],
+    );
+
     return Semantics(
       button: true,
-      label: strings.tagsLockedLabel,
+      label: semanticsLabel ?? strings.tagsLockedLabel,
       onTap: unlock,
       excludeSemantics: true,
       child: GestureDetector(
@@ -84,24 +113,27 @@ class LockedTagsMarker extends StatelessWidget {
         onTap: unlock,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 44),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.lock_outline_rounded,
-                  size: 16, color: palette.textSecondary),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  strings.tagsLockedLabel,
-                  style: TextStyle(
-                    fontSize: 13,
-                    height: 18 / 13,
-                    color: palette.textSecondary,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          child: showAction
+              // "Unlock" drops to a second line only when it does not fit.
+              ? Wrap(
+                  spacing: 16,
+                  runSpacing: 4,
+                  runAlignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    marker,
+                    Text(
+                      strings.noteLockedUnlockAction,
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 18 / 13,
+                        fontWeight: FontWeight.w600,
+                        color: palette.text,
+                      ),
+                    ),
+                  ],
+                )
+              : marker,
         ),
       ),
     );

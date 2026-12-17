@@ -276,6 +276,25 @@ abstract class AppStrings {
   String get seeWithPremium;
   String lockedCardSemantics(String title);
 
+  // Tags and mood card
+  String get tagMoodTitle;
+
+  /// A tag and how many days of the range carry it.
+  String tagMoodHeading(String tag, int days);
+  String get tagMoodWithLabel;
+  String get tagMoodWithoutLabel;
+
+  /// What a screen reader says for one tag; [withShares] and [withoutShares]
+  /// are the category percentages already written out.
+  String tagMoodSemantics(
+    String tag,
+    int days,
+    String withShares,
+    String withoutShares,
+  );
+  String get tagMoodNotEnoughBody;
+  String get tagMoodLockedSemantics;
+
   String get onboardingSkip;
   String onboardingStepLabel(int step);
   String get onboardingWelcomeTitle;

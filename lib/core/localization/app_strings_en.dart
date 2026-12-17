@@ -535,6 +535,30 @@ class AppStringsEn extends AppStrings {
   @override
   String lockedCardSemantics(String title) =>
       '$title. Locked. See with Premium';
+  @override
+  String get tagMoodTitle => 'Tags and mood';
+  @override
+  String tagMoodHeading(String tag, int days) =>
+      "$tag · $days ${days == 1 ? 'day' : 'days'}";
+  @override
+  String get tagMoodWithLabel => 'Days with';
+  @override
+  String get tagMoodWithoutLabel => 'Days without';
+  @override
+  String tagMoodSemantics(
+    String tag,
+    int days,
+    String withShares,
+    String withoutShares,
+  ) =>
+      "$tag, $days ${days == 1 ? 'day' : 'days'}. "
+      '$tagMoodWithLabel: $withShares. $tagMoodWithoutLabel: $withoutShares';
+  @override
+  String get tagMoodNotEnoughBody =>
+      'Log and tag more days to see how they compare.';
+  @override
+  String get tagMoodLockedSemantics =>
+      '$tagMoodTitle. $tagsLockedLabel. Double tap to unlock';
 
   @override
   String get onboardingSkip => 'Skip';

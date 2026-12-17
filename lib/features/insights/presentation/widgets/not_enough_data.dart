@@ -5,7 +5,10 @@ import '../../../../core/theme/brand_colors.dart';
 
 /// What a card shows instead of a chart when it has too little data.
 class NotEnoughData extends StatelessWidget {
-  const NotEnoughData({super.key});
+  const NotEnoughData({super.key, this.body});
+
+  /// What would give the card enough data; "log a few more days" when null.
+  final String? body;
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +30,7 @@ class NotEnoughData extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            strings.insightsNotEnoughBody,
+            body ?? strings.insightsNotEnoughBody,
             textAlign: TextAlign.center,
             style: Theme.of(context)
                 .textTheme

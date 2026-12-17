@@ -106,7 +106,7 @@ void main() {
       expect(find.byType(WeekdayCard), findsNothing);
       expect(find.byType(YearPixelsCard), findsNothing);
       await scrollTo(tester, find.text(strings.yearInPixelsTitle(2026)));
-      expect(find.byType(LockedInsightCard), findsNWidgets(2));
+      expect(find.byType(LockedInsightCard), findsNWidgets(3));
     });
 
     testWidgets('the blurred pixel preview paints real cells', (tester) async {
@@ -129,7 +129,10 @@ void main() {
       final previews = tester
           .widgetList<LockedInsightCard>(find.byType(LockedInsightCard))
           .map((card) => card.preview.runtimeType);
-      expect(previews, [SampleBarsPreview, SamplePixelsPreview]);
+      expect(
+        previews,
+        [SampleBarsPreview, SampleTagPreview, SamplePixelsPreview],
+      );
     });
 
     testWidgets('7 and 30 days switch the trend freely', (tester) async {
@@ -310,7 +313,7 @@ void main() {
       entitlements.expireSubscription();
       await tester.pumpAndSettle();
 
-      expect(find.byType(LockedInsightCard), findsNWidgets(2));
+      expect(find.byType(LockedInsightCard), findsNWidgets(3));
       expect(find.text(strings.seeWithPremium), findsWidgets);
     });
   });
