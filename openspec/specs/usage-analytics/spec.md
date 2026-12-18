@@ -27,7 +27,7 @@ La app NO SHALL enviar analíticas en builds de debug, en builds de profile, baj
 - **THEN** no se inicializa el servicio de analíticas ni se envía nada
 
 ### Requirement: Lista cerrada de eventos sin datos de entradas
-La app SHALL enviar únicamente los eventos de una lista cerrada: guardar un mood, abrir la app desde el recordatorio, programar o cancelar el recordatorio, pedir la calificación (automática o manual), abrir la hoja de suscripción y el resultado de una suscripción (iniciada, completada, cancelada o fallida, y restaurada), terminar u omitir el onboarding (`onboarding_completed` y `onboarding_skipped`) y activar o desactivar el bloqueo de notas (`note_lock_enabled` y `note_lock_disabled`). Los eventos de suscripción iniciada y completada SHALL poder llevar el parámetro `plan` con uno de los valores `weekly`, `monthly` o `annual`; el evento de abrir la hoja de suscripción SHALL poder llevar el parámetro `source` con el valor `locked_mood` (un Mood bloqueado), `settings` (la fila Premium o el interruptor del bloqueo de notas en Ajustes), `insights` (una tarjeta o rango bloqueado de Insights) u `onboarding` (el final del onboarding); y `onboarding_skipped` SHALL poder llevar el parámetro `step` con el número del paso (1 a 3) en el que se omitió. Ver, abrir o cambiar de rango en Insights, abrir el detalle de un día, desbloquear las notas y avanzar entre los pasos del onboarding NO SHALL generar eventos propios. Ningún evento NO SHALL incluir el mood elegido, la nota, la fecha de la entrada, la hora de registro, la intensidad ni el identificador de un Mood comprado.
+La app SHALL enviar únicamente los eventos de una lista cerrada: guardar un mood, abrir la app desde el recordatorio, programar o cancelar el recordatorio, pedir la calificación (automática o manual), abrir la hoja de suscripción y el resultado de una suscripción (iniciada, completada, cancelada o fallida, y restaurada), terminar u omitir el onboarding (`onboarding_completed` y `onboarding_skipped`) y activar o desactivar el bloqueo de notas (`note_lock_enabled` y `note_lock_disabled`). Los eventos de suscripción iniciada y completada SHALL poder llevar el parámetro `plan` con uno de los valores `weekly`, `monthly` o `annual`; el evento de abrir la hoja de suscripción SHALL poder llevar el parámetro `source` con el valor `locked_mood` (un Mood bloqueado), `settings` (la fila Premium o el interruptor del bloqueo de notas en Ajustes), `insights` (una tarjeta o rango bloqueado de Insights), `onboarding` (el final del onboarding) o `tags` (el tope de etiquetas); y `onboarding_skipped` SHALL poder llevar el parámetro `step` con el número del paso (1 a 3) en el que se omitió. El evento de guardar un mood SHALL poder llevar los parámetros booleanos `has_note` y `has_tags` (si el día tiene nota o etiquetas, nunca su contenido ni su cantidad). Ver, abrir o cambiar de rango en Insights, abrir el detalle de un día, desbloquear las notas y avanzar entre los pasos del onboarding NO SHALL generar eventos propios. Ningún evento NO SHALL incluir el mood elegido, la nota, la fecha de la entrada, la hora de registro, los nombres ni la cantidad de etiquetas, la intensidad ni el identificador de un Mood comprado.
 
 #### Scenario: Guardar un mood
 - **WHEN** el usuario guarda un mood con una nota
@@ -53,6 +53,14 @@ La app SHALL enviar únicamente los eventos de una lista cerrada: guardar un moo
 - **WHEN** el onboarding termina y se abre la hoja de suscripción
 - **THEN** se envía el evento de abrir la hoja con `source` igual a `onboarding`
 
+#### Scenario: Abrir la hoja desde el tope de etiquetas
+- **WHEN** el usuario sin suscripción toca el tope de etiquetas y se abre la hoja de suscripción
+- **THEN** se envía el evento de abrir la hoja con `source` igual a `tags`, sin ningún nombre de etiqueta
+
+#### Scenario: Guardar con etiquetas
+- **WHEN** el usuario guarda un día con etiquetas
+- **THEN** el evento de mood guardado lleva `has_tags` igual a `true` y no lleva los nombres ni la cantidad de etiquetas
+
 #### Scenario: Terminar el onboarding
 - **WHEN** el usuario toca "Continue" en la confirmación del primer registro
 - **THEN** se envía `onboarding_completed` sin el mood ni la nota del primer registro
@@ -74,11 +82,11 @@ La app SHALL enviar únicamente los eventos de una lista cerrada: guardar un moo
 - **THEN** no se envía ningún evento
 
 #### Scenario: Evento con parámetros prohibidos
-- **WHEN** un componente intenta enviar un evento con una clave de contexto que contiene datos de entradas (`date`, `mood`, `intensity` o `note`)
+- **WHEN** un componente intenta enviar un evento con una clave de contexto que contiene datos de entradas (`date`, `mood`, `intensity`, `note` o `tags`)
 - **THEN** esas claves se descartan antes de enviarse y el resto del evento se envía
 
 #### Scenario: Parámetro fuera de la lista
-- **WHEN** un componente intenta enviar un evento con un parámetro que no es `has_note`, `source`, `plan` ni `step`
+- **WHEN** un componente intenta enviar un evento con un parámetro que no es `has_note`, `has_tags`, `source`, `plan` ni `step`
 - **THEN** ese parámetro se descarta antes de enviarse y el resto del evento se envía
 
 #### Scenario: Evento fuera de la lista

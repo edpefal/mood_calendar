@@ -71,7 +71,7 @@
 ## 11. Verificación y documentación
 
 - [x] 11.1 `flutter analyze` y `flutter test` en verde; revertir `analysis_options.yaml` y `pubspec.lock` si el Flutter local 3.47 los reescribe
-- [ ] 11.2 Probar en el simulador de iOS (390 pt, iPad, texto grande, modo oscuro): píldoras, hoja, chips, topes y modo Editar
+- [ ] 11.2 Probar en el simulador de iOS (390 pt, iPad, texto grande, modo oscuro): píldoras, hoja, chips, topes y modo Editar (no se hizo en simulador; se archivó con la 1.12.0 publicada el 2026-12-17)
   - Probado el 2026-12-10 en el simulador de iOS (iPhone 17, 402 pt, sin llave de RevenueCat): píldora y hoja, chips en varias filas, tope gratis (la tercera etiqueta abre la hoja con la cápsula "More tags with Premium" y deja el borrador intacto), modo oscuro y texto de accesibilidad extra grande (hoja completa; el Log con texto extra grande dejaba una sola fila de moods, corregido moviendo las píldoras al contenido que se desplaza). Sin probar en iPad ni en 390 pt exactos.
 - [x] 11.3 Probar en un iPhone y un Apple Watch reales que elegir un mood desde el reloj conserva las etiquetas; probar el bloqueo con Face ID y en un Android real
   - Probado el 2026-12-15 con el build 54 de TestFlight: etiquetas y topes, el reloj conserva las etiquetas, bloqueo con Face ID, renombrar y borrar, y exportar e importar. Todo correcto.
@@ -79,5 +79,5 @@
   - Probado en el Moto g30 con el build 58 de la pista interna (confirmado por el usuario el 2026-12-17).
   - Probado el 2026-12-10 en el Moto g30 (build de depuración, instalación limpia): hoja, teclado sin tapar el campo, Atrás conserva el borrador, chips en Saved, texto grande 1.6× con píldora y Guardar alcanzables, exportación v3 con `tags` y selector de compartir. Pendiente: bloqueo con huella (requiere Premium), actualizar sobre una caja anterior (con la build de la pista interna) e importar de vuelta el archivo.
 - [x] 11.4 Actualizar `CLAUDE.md` (sección de Log, bloqueo de notas, exportar e importar, analíticas, conteo de pruebas) y `backlog.md` (quitar la línea de etiquetas, anotar el filtro por etiqueta y `add-tag-insights`)
-- [ ] 11.5 Subir la versión en un PR aparte, construir con los scripts de `scripts/` y subir a TestFlight y a la pista interna antes de publicar
-- [ ] 11.6 Con la versión publicada, archivar el change con `/opsx:archive`
+- [x] 11.5 Subir la versión en un PR aparte, construir con los scripts de `scripts/` y subir a TestFlight y a la pista interna antes de publicar
+- [x] 11.6 Con la versión publicada, archivar el change con `/opsx:archive`
