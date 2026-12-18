@@ -3,7 +3,7 @@
 Mood Calendar es una app Flutter para registrar el estado de ánimo de cada día, añadir una nota y revisar el mes en un calendario de colores. Los datos viven solo en el dispositivo. Está disponible en iOS y Android (mismo identificador, `com.artlab.moodcalendar`) y en cinco idiomas: inglés, español, alemán, francés e italiano.
 
 - Sitio: <https://moodcalendar.app> (política de privacidad, términos y soporte)
-- Versión actual: `1.12.0+58` (ver `pubspec.yaml`). La **1.12.0** (etiquetas por día) está en revisión de Apple y su build de Android espera publicarse; la 1.11.0 (importar historial) y la 1.10.1 (rediseño completo, onboarding, bloqueo de notas e Insights) ya están publicadas, y antes salieron la 1.10.0 (suscripción Premium) y la 1.9.0 (Apple Watch). El estado al día está en `CLAUDE.md`.
+- Versión actual: `1.13.0+59` (ver `pubspec.yaml`; la tarjeta "Etiquetas y ánimo" de Insights, aún sin publicar). La **1.12.0** (etiquetas por día) está publicada en las dos tiendas; la 1.11.0 (importar historial) y la 1.10.1 (rediseño completo, onboarding, bloqueo de notas e Insights) ya están publicadas, y antes salieron la 1.10.0 (suscripción Premium) y la 1.9.0 (Apple Watch). El estado al día está en `CLAUDE.md`.
 
 ## Qué hace
 
