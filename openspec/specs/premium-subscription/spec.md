@@ -152,7 +152,7 @@ Un usuario que compró un Mood premium o un Pack en una versión anterior SHALL 
 - **THEN** sus Moods heredados vuelven a estar `unlocked`
 
 ### Requirement: La suscripción solo se ofrece a petición del usuario
-La hoja de suscripción SHALL mostrarse únicamente cuando el usuario la pide: al tocar un Mood premium bloqueado, al tocar "Get Premium" en Ajustes, al tocar el interruptor del bloqueo de notas sin suscripción, al tocar una tarjeta o un rango bloqueado de Insights ("Ver con Premium") o, **una sola vez**, al terminar el onboarding. La app NO SHALL mostrarla al abrirse, después de guardar un Mood fuera del onboarding ni interrumpiendo el registro diario, NO SHALL mostrarla a un suscriptor y NO SHALL mostrar contadores ni avisos de presión sobre la oferta.
+La hoja de suscripción SHALL mostrarse únicamente cuando el usuario la pide: al tocar un Mood premium bloqueado, al tocar "Get Premium" en Ajustes, al tocar el interruptor del bloqueo de notas sin suscripción, al tocar una tarjeta o un rango bloqueado de Insights ("Ver con Premium"), al tocar el tope de etiquetas (agregar una etiqueta por encima del límite gratuito) o, **una sola vez**, al terminar el onboarding. La app NO SHALL mostrarla al abrirse, después de guardar un Mood fuera del onboarding ni interrumpiendo el registro diario, NO SHALL mostrarla a un suscriptor y NO SHALL mostrar contadores ni avisos de presión sobre la oferta.
 
 #### Scenario: Abrir la app
 - **WHEN** el usuario abre la app, con o sin suscripción, habiendo terminado el onboarding
@@ -177,6 +177,14 @@ La hoja de suscripción SHALL mostrarse únicamente cuando el usuario la pide: a
 #### Scenario: Tarjeta bloqueada de Insights
 - **WHEN** el usuario sin suscripción toca "Ver con Premium" en una tarjeta de Insights
 - **THEN** se abre la hoja de suscripción
+
+#### Scenario: Tope de etiquetas
+- **WHEN** el usuario sin suscripción intenta agregar una etiqueta por encima del límite gratuito
+- **THEN** se abre la hoja de suscripción con el contexto de las etiquetas y sin cambiar el borrador
+
+#### Scenario: Suscriptor con el tope de etiquetas
+- **WHEN** un suscriptor intenta agregar una etiqueta por encima del límite de Premium
+- **THEN** la hoja de suscripción no se abre
 
 #### Scenario: Abrir Insights sin suscripción
 - **WHEN** el usuario sin suscripción abre la pestaña Insights

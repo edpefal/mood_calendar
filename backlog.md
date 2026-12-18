@@ -136,7 +136,7 @@ Backlog activo del proyecto, actualizado contra el estado actual del repo (2026-
 - Explorar tendencias e insights.
   Comparativas entre meses, patrones recurrentes y resúmenes semanales pueden aumentar el valor percibido sin cambiar el flujo principal.
 
-- Etiquetas por día: bloque 1 (`add-day-tags`) en `main` y en pruebas como 1.12.0 (54). Bloque 2 (`add-tag-insights`, el cruce etiqueta × ánimo, Premium) implementado en `feat/tag-insights`: probado en simulador iOS y moto g30; en `main` (PR #184); falta sacar la versión cuando la 1.12.0 esté publicada. Una corrección de la 1.12.0 sale de `bfbb228`. Aparte, un filtro o búsqueda por etiqueta que respete el bloqueo de notas. Salió de `aso/competitors/2026-11-29.md`.
+- Etiquetas por día: bloque 1 (`add-day-tags`) publicado en la 1.12.0 el 2026-12-17 y archivado. Bloque 2 (`add-tag-insights`, el cruce etiqueta × ánimo, Premium) en `main` (PR #184), probado en simulador iOS y moto g30; falta sacar la versión. Aparte, un filtro o búsqueda por etiqueta que respete el bloqueo de notas. Salió de `aso/competitors/2026-11-29.md`.
 
 - Evaluar nuevas taxonomías de moods.
   Vale la pena decidir si el selector crecerá con más moods, agrupaciones o categorías según el uso real.
