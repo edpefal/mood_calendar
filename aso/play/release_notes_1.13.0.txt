@@ -1,0 +1,30 @@
+<en-US>
+See how your tags relate to your mood.
+• New Premium card in Insights: "Tags and mood" compares the days with a tag against the days without it over the last 90 days
+• Shows the share of each mood category, with no scores and no claim of cause
+• Stays hidden while your notes are locked, and is computed on your device
+</en-US>
+<es-419>
+Descubre cómo se relacionan tus etiquetas con tu ánimo.
+• Nueva tarjeta Premium en Insights: "Etiquetas y ánimo" compara los días con una etiqueta y los días sin ella en los últimos 90 días
+• Muestra el reparto de cada categoría de ánimo, sin puntajes y sin afirmar causas
+• Se oculta mientras tus notas están bloqueadas y se calcula en tu dispositivo
+</es-419>
+<de-DE>
+Entdecke, wie deine Tags mit deiner Stimmung zusammenhängen.
+• Neue Premium-Karte in Insights: „Tags und Stimmung“ vergleicht die Tage mit einem Tag mit den Tagen ohne ihn in den letzten 90 Tagen
+• Zeigt den Anteil jeder Stimmungskategorie, ohne Punktzahlen und ohne Ursachenbehauptung
+• Bleibt verborgen, solange deine Notizen gesperrt sind, und wird auf deinem Gerät berechnet
+</de-DE>
+<fr-FR>
+Découvrez le lien entre vos étiquettes et votre humeur.
+• Nouvelle carte Premium dans Insights : « Étiquettes et humeur » compare les jours avec une étiquette et les jours sans elle sur les 90 derniers jours
+• Affiche la part de chaque catégorie d’humeur, sans score et sans affirmer de cause
+• Reste masquée tant que vos notes sont verrouillées, et se calcule sur votre appareil
+</fr-FR>
+<it-IT>
+Scopri come i tuoi tag si collegano al tuo umore.
+• Nuova scheda Premium in Insights: «Tag e umore» confronta i giorni con un tag e quelli senza negli ultimi 90 giorni
+• Mostra la quota di ogni categoria di umore, senza punteggi e senza affermare cause
+• Resta nascosta finché le note sono bloccate e viene calcolata sul tuo dispositivo
+</it-IT>
